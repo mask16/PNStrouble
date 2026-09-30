@@ -1,0 +1,46 @@
+{% extends "admin_base.html" %}
+{% block title %}엑셀 원본{% endblock %}
+{% block content %}
+<h1>엑셀 원본 파일</h1>
+<p>업로드된 원본을 미리보고, 같은 파일을 다시 올리거나 받을 수 있습니다. 업로드 시 DB에도 반영됩니다.</p>
+
+<section class="panel excel-panel" data-kind="trouble_db">
+  <h2>1. 트러블슈팅_DB.xlsx</h2>
+  <p class="file-meta" id="meta-trouble_db">파일 정보를 불러오는 중...</p>
+  <div class="toolbar">
+    <a class="btn" id="dl-trouble_db" href="/api/admin/workbooks/trouble_db/download">다운로드</a>
+    <form class="up-form" data-kind="trouble_db">
+      <input type="file" name="file" accept=".xlsx,.xlsm" required>
+      <button class="btn-pri" type="submit">업로드 후 반영</button>
+    </form>
+  </div>
+  <pre class="excel-log" id="log-trouble_db"></pre>
+  <div class="sheet-bar" id="sheets-trouble_db"></div>
+  <div class="preview-wrap">
+    <table class="preview" id="table-trouble_db"></table>
+  </div>
+  <div class="pager" id="pager-trouble_db"></div>
+</section>
+
+<section class="panel excel-panel" data-kind="category" style="margin-top:20px">
+  <h2>2. 기종_카테고리_정리_전체.xlsx</h2>
+  <p class="file-meta" id="meta-category">파일 정보를 불러오는 중...</p>
+  <div class="toolbar">
+    <a class="btn" id="dl-category" href="/api/admin/workbooks/category/download">다운로드</a>
+    <form class="up-form" data-kind="category">
+      <input type="file" name="file" accept=".xlsx,.xlsm" required>
+      <button class="btn-pri" type="submit">업로드 후 반영</button>
+    </form>
+  </div>
+  <pre class="excel-log" id="log-category"></pre>
+  <div class="sheet-bar" id="sheets-category"></div>
+  <div class="preview-wrap">
+    <table class="preview" id="table-category"></table>
+  </div>
+  <div class="pager" id="pager-category"></div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="/static/js/admin.js?v=20260904c"></script>
+<script>PNSAdmin.excel();</script>
+{% endblock %}

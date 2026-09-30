@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>로그인 | 용접기 트러블슈팅</title>
+  <style>
+    :root{--maroon:#88113C;--bg:#f5f3f4;--line:#e7e2e6;--sub:#6b6670;}
+    body{margin:0;font-family:"Malgun Gothic","Pretendard",sans-serif;background:var(--bg);color:#242226;}
+    header{background:var(--maroon);color:#fff;padding:14px 24px;display:flex;align-items:center;gap:12px;}
+    .mark{width:34px;height:34px;border-radius:8px;background:#fff;color:var(--maroon);font-weight:800;display:flex;align-items:center;justify-content:center;}
+    .card{max-width:420px;margin:48px auto;background:#fff;border:1px solid var(--line);border-radius:10px;padding:24px;}
+    label{display:block;font-size:13px;font-weight:700;color:var(--sub);margin:12px 0 6px;}
+    input{width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid var(--line);border-radius:8px;}
+    button{margin-top:16px;width:100%;padding:12px;border:0;border-radius:8px;background:var(--maroon);color:#fff;font-weight:800;cursor:pointer;}
+    .err{color:#a8323f;font-weight:700;}
+    a{color:var(--maroon);}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="mark">HW</div>
+    <div>HYUNDAI POWER &amp; SYSTEM · 관리자 로그인</div>
+  </header>
+  <form class="card" method="post">
+    <h1 style="margin:0 0 8px;font-size:20px;">로그인</h1>
+    <p style="color:var(--sub);font-size:13px;">일반 사용자는 로그인 없이 조회할 수 있습니다.</p>
+    {% if error %}<p class="err">{{ error }}</p>{% endif %}
+    <label>아이디</label>
+    <input name="username" autocomplete="username" required>
+    <label>비밀번호</label>
+    <input type="password" name="password" autocomplete="current-password" required>
+    <button type="submit">로그인</button>
+    <p style="font-size:12px;color:var(--sub);">초기 관리자: admin / admin · <a href="/">홈으로</a></p>
+  </form>
+</body>
+</html>

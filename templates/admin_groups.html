@@ -1,0 +1,49 @@
+{% extends "admin_base.html" %}
+{% block title %}그룹/탭{% endblock %}
+{% block content %}
+<h1>그룹/탭 관리</h1>
+<p>11개 그룹과 43개 기종 탭은 설정 데이터입니다. 그룹을 바꿔도 증상 원본 행은 유지됩니다.</p>
+<div class="grid">
+  <div class="panel">
+    <div class="toolbar"><h2 style="margin:0">그룹</h2><button class="btn-pri" id="newGroup" type="button">그룹 추가</button></div>
+    <ul class="list" id="groupList"></ul>
+  </div>
+  <div class="panel">
+    <div class="toolbar"><h2 style="margin:0">기종 탭</h2><button class="btn-pri" id="newTab" type="button">탭 추가</button></div>
+    <ul class="list" id="tabList"></ul>
+  </div>
+</div>
+
+<dialog id="groupDlg">
+  <form id="groupForm">
+    <h2 id="groupDlgTitle">그룹 추가</h2>
+    <input type="hidden" id="g_mode" value="create">
+    <label>그룹 ID<input id="g_id" required placeholder="예: gmaw_new"></label>
+    <label>그룹명(KO)<input id="g_name_ko" required></label>
+    <label>그룹명(EN)<input id="g_name_en"></label>
+    <label>정렬<input id="g_sort" type="number"></label>
+    <div class="toolbar" style="margin-top:12px">
+      <button type="button" id="g_cancel">취소</button>
+      <button class="btn-pri" type="submit">저장</button>
+    </div>
+  </form>
+</dialog>
+<dialog id="tabDlg">
+  <form id="tabForm">
+    <h2 id="tabDlgTitle">탭 추가</h2>
+    <input type="hidden" id="t_mode" value="create">
+    <label>탭 ID<input id="t_id" required placeholder="예: hi350"></label>
+    <label>소속 그룹<select id="tab_group_id" required></select></label>
+    <label>탭명(KO)<input id="t_name_ko" required></label>
+    <label>탭명(EN)<input id="t_name_en"></label>
+    <div class="toolbar" style="margin-top:12px">
+      <button type="button" id="t_cancel">취소</button>
+      <button class="btn-pri" type="submit">저장</button>
+    </div>
+  </form>
+</dialog>
+{% endblock %}
+{% block scripts %}
+<script src="/static/js/admin.js?v=20260904r"></script>
+<script>PNSAdmin.groups();</script>
+{% endblock %}

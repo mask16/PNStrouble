@@ -1,0 +1,53 @@
+{% extends "admin_base.html" %}
+{% block title %}DB 백업{% endblock %}
+{% block content %}
+<section class="mon-panel">
+  <div class="mon-bar">
+    <h1>백업 현황 모니터링</h1>
+    <span class="mon-badge" id="monBadge">상태 확인 중</span>
+  </div>
+  <div class="mon-body">
+    <div class="mon-grid" id="monCards"></div>
+
+    <label class="mon-check">
+      <input type="checkbox" id="autoDaily"> 일일 자동 백업 사용
+    </label>
+    <div class="time-row">
+      <label>시<input type="number" id="bakHour" min="0" max="23"></label>
+      <label>분<input type="number" id="bakMinute" min="0" max="59"></label>
+      <label>보관(일)<input type="number" id="bakKeep" min="1" max="3650"></label>
+      <button class="btn-pri" type="button" id="saveAuto">설정 저장</button>
+    </div>
+    <p class="file-meta" id="autoMeta"></p>
+
+    <div class="mon-manual">
+      <button type="button" id="backupNow">지금 수동 백업 실행</button>
+      <span class="file-meta" id="manualMsg">서버가 켜져 있는 동안 매일 지정 시각에 data/backups/daily/ 로 자동 저장합니다.</span>
+    </div>
+
+    <h2>보관 중인 백업 파일</h2>
+    <div class="table-wrap">
+      <table class="mon-table" id="backupTable">
+        <thead>
+          <tr><th>구분</th><th>파일</th><th>크기</th><th>저장 시각</th><th>작업</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+
+    <h2>최근 실행 이력</h2>
+    <div class="table-wrap">
+      <table class="mon-table" id="historyTable">
+        <thead>
+          <tr><th>시각</th><th>구분</th><th>결과</th><th>파일</th><th>크기</th><th>오류</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="/static/js/admin.js?v=20260911d"></script>
+<script>PNSAdmin.backup();</script>
+{% endblock %}

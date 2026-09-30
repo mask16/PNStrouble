@@ -1,0 +1,341 @@
+{
+  "groups": [
+    {
+      "id": "group_gmaw_std",
+      "name": "GMAW - 범용 (Hi/H 시리즈)",
+      "name_en": "GMAW - General Purpose (Hi/H Series)",
+      "memberIds": [
+        "hi",
+        "h350",
+        "h600m"
+      ]
+    },
+    {
+      "id": "group_gmaw_scr",
+      "name": "GMAW - SCR 자동화 (HD-AUTO/LIBERO)",
+      "name_en": "GMAW - SCR Automation (HD-AUTO/LIBERO)",
+      "memberIds": [
+        "hdauto",
+        "libero"
+      ]
+    },
+    {
+      "id": "group_gmaw_robot",
+      "name": "GMAW - 로봇/협동로봇 자동화",
+      "name_en": "GMAW - Robot/Cobot Automation",
+      "memberIds": [
+        "hi400i",
+        "cobot"
+      ]
+    },
+    {
+      "id": "group_saw_digital",
+      "name": "SAW - 디지털인버터(Hi 계열)",
+      "name_en": "SAW - Digital Inverter (Hi Series)",
+      "memberIds": [
+        "hi1500",
+        "hi41ci"
+      ]
+    },
+    {
+      "id": "group_saw_analog",
+      "name": "SAW - 아날로그",
+      "name_en": "SAW - Analog",
+      "memberIds": [
+        "hera",
+        "saw",
+        "neosaw_acdc1200",
+        "neosaw_acdc1500",
+        "neosaw_dc1500"
+      ]
+    },
+    {
+      "id": "group_tig",
+      "name": "TIG",
+      "name_en": "TIG",
+      "memberIds": [
+        "tig_alpha2_500",
+        "tig_beta350ap",
+        "tig_beta350dp",
+        "tig_beta500dp",
+        "hi220ti",
+        "hotwire"
+      ]
+    },
+    {
+      "id": "group_super",
+      "name": "SUPER / XM 시리즈",
+      "name_en": "SUPER / XM Series",
+      "memberIds": [
+        "superc",
+        "superc350",
+        "superm350",
+        "superm450",
+        "superm500",
+        "s220",
+        "s270",
+        "s400",
+        "t220",
+        "t270",
+        "t400",
+        "s1000",
+        "xm"
+      ]
+    },
+    {
+      "id": "group_hg",
+      "name": "HG 시리즈 (포터블/멀티프로세스)",
+      "name_en": "HG Series (Portable/Multi-process)",
+      "memberIds": [
+        "portable"
+      ]
+    },
+    {
+      "id": "group_egw",
+      "name": "자동화 캐리지(EGW)",
+      "name_en": "Automated Carriage (EGW)",
+      "memberIds": [
+        "hi_egwh",
+        "hi_egwv"
+      ]
+    },
+    {
+      "id": "group_special",
+      "name": "특수공정(가우징/레이저/기타)",
+      "name_en": "Special Processes (Gouging/Laser/Other)",
+      "memberIds": [
+        "hycut2000",
+        "hl_laser",
+        "finearc2_600g",
+        "dynamicauto500"
+      ]
+    },
+    {
+      "id": "group_periph",
+      "name": "주변기기 / 통신 / 레거시",
+      "name_en": "Peripherals / Communication / Legacy",
+      "memberIds": [
+        "hicomm",
+        "accessory",
+        "legacy"
+      ]
+    }
+  ],
+  "models": [
+    {
+      "id": "hi",
+      "name": "Hi 시리즈 (Hi400 / Hi500 / Hi500MT)",
+      "name_en": "Hi Series (Hi400 / Hi500 / Hi500MT)"
+    },
+    {
+      "id": "hi400i",
+      "name": "Hi400i 시리즈 (Hi400i / Hi400iD / Hi400iE / HP-050)",
+      "name_en": "Hi400i Series (Hi400i / Hi400iD / Hi400iE / HP-050)"
+    },
+    {
+      "id": "h350",
+      "name": "H350/H500 시리즈 (H350S/H350R/H500M/H500MJ/H500MG/H500MS)",
+      "name_en": "H350/H500 Series (H350S/H350R/H500M/H500MJ/H500MG/H500MS)"
+    },
+    {
+      "id": "h600m",
+      "name": "H600 시리즈 (H600M/H600MG/H600MS/H600MR)",
+      "name_en": "H600 Series (H600M/H600MG/H600MS/H600MR)"
+    },
+    {
+      "id": "hi1500",
+      "name": "Hi1500 시리즈 (Hi1500SA/SD 등)",
+      "name_en": "Hi1500 Series (Hi1500SA/SD, etc.)"
+    },
+    {
+      "id": "hera",
+      "name": "HERA 시리즈",
+      "name_en": "HERA Series"
+    },
+    {
+      "id": "saw",
+      "name": "SAW 서브머지드 아크 (NEOSAW 등)",
+      "name_en": "SAW Submerged Arc (NEOSAW, etc.)"
+    },
+    {
+      "id": "libero",
+      "name": "LIBERO 시리즈",
+      "name_en": "LIBERO Series"
+    },
+    {
+      "id": "hdauto",
+      "name": "HD-AUTO / HD AUTO+ 시리즈 (자동화 용접기)",
+      "name_en": "HD-AUTO / HD AUTO+ Series (Automated Welders)"
+    },
+    {
+      "id": "hicomm",
+      "name": "Hi-COMM (Fieldbus 인터페이스 컨버터)",
+      "name_en": "Hi-COMM (Fieldbus Interface Converter)"
+    },
+    {
+      "id": "cobot",
+      "name": "협동로봇시스템 (UR 용접 시스템)",
+      "name_en": "Cobot System (UR Welding System)"
+    },
+    {
+      "id": "accessory",
+      "name": "악세사리 (토치/피더/케이블)",
+      "name_en": "Accessories (Torch/Feeder/Cable)"
+    },
+    {
+      "id": "portable",
+      "name": "포터블 시리즈 (HG 등)",
+      "name_en": "Portable Series (HG, etc.)"
+    },
+    {
+      "id": "hotwire",
+      "name": "HOT WIRE 피더 전원장치 (MHW-200DT/DM)",
+      "name_en": "HOT WIRE Feeder Power Unit (MHW-200DT/DM)"
+    },
+    {
+      "id": "superc",
+      "name": "SUPER 시리즈 C형 (SUPER C300)",
+      "name_en": "SUPER Series C-type (SUPER C300)"
+    },
+    {
+      "id": "superc350",
+      "name": "SUPER 시리즈 C형 (SUPER C350)",
+      "name_en": "SUPER Series C-type (SUPER C350)"
+    },
+    {
+      "id": "superm350",
+      "name": "SUPER 시리즈 M형 (SUPER M350)",
+      "name_en": "SUPER Series M-type (SUPER M350)"
+    },
+    {
+      "id": "superm450",
+      "name": "SUPER 시리즈 M형 (SUPER M450)",
+      "name_en": "SUPER Series M-type (SUPER M450)"
+    },
+    {
+      "id": "superm500",
+      "name": "SUPER 시리즈 M형 (SUPER M500)",
+      "name_en": "SUPER Series M-type (SUPER M500)"
+    },
+    {
+      "id": "s220",
+      "name": "SUPER 시리즈 S형 (SUPER S220)",
+      "name_en": "SUPER Series S-type (SUPER S220)"
+    },
+    {
+      "id": "s270",
+      "name": "SUPER 시리즈 S형 (SUPER S270)",
+      "name_en": "SUPER Series S-type (SUPER S270)"
+    },
+    {
+      "id": "s400",
+      "name": "SUPER 시리즈 S형 (SUPER S400)",
+      "name_en": "SUPER Series S-type (SUPER S400)"
+    },
+    {
+      "id": "t220",
+      "name": "SUPER 시리즈 T형 (SUPER T220)",
+      "name_en": "SUPER Series T-type (SUPER T220)"
+    },
+    {
+      "id": "t270",
+      "name": "SUPER 시리즈 T형 (SUPER T270)",
+      "name_en": "SUPER Series T-type (SUPER T270)"
+    },
+    {
+      "id": "legacy",
+      "name": "기타 레거시 기종 (AC ARC/AC GOUGING/TIG 등)",
+      "name_en": "Other Legacy Models (AC ARC/AC GOUGING/TIG, etc.)"
+    },
+    {
+      "id": "t400",
+      "name": "SUPER 시리즈 T형 (SUPER T400)",
+      "name_en": "SUPER Series T-type (SUPER T400)"
+    },
+    {
+      "id": "s1000",
+      "name": "[SAW] SUPER S1000",
+      "name_en": "[SAW] SUPER S1000"
+    },
+    {
+      "id": "hi220ti",
+      "name": "Hi220Ti (자기진단 오류코드 E01~E08)",
+      "name_en": "Hi220Ti (Self-Diagnostic Error Codes E01-E08)"
+    },
+    {
+      "id": "hi_egwh",
+      "name": "Hi-EGWH (EGW 수평 캐리지)",
+      "name_en": "Hi-EGWH (EGW Horizontal Carriage)"
+    },
+    {
+      "id": "hi_egwv",
+      "name": "Hi-EGWV (EGW 수직 캐리지)",
+      "name_en": "Hi-EGWV (EGW Vertical Carriage)"
+    },
+    {
+      "id": "neosaw_acdc1200",
+      "name": "NEOSAW ACDC 1200S",
+      "name_en": "NEOSAW ACDC 1200S"
+    },
+    {
+      "id": "neosaw_acdc1500",
+      "name": "NEOSAW ACDC 1500S",
+      "name_en": "NEOSAW ACDC 1500S"
+    },
+    {
+      "id": "neosaw_dc1500",
+      "name": "NEOSAW DC 1500S",
+      "name_en": "NEOSAW DC 1500S"
+    },
+    {
+      "id": "tig_alpha2_500",
+      "name": "TIG ALPHA II 500",
+      "name_en": "TIG ALPHA II 500"
+    },
+    {
+      "id": "tig_beta350ap",
+      "name": "TIG BETA 350AP",
+      "name_en": "TIG BETA 350AP"
+    },
+    {
+      "id": "tig_beta350dp",
+      "name": "TIG BETA 350DP",
+      "name_en": "TIG BETA 350DP"
+    },
+    {
+      "id": "hycut2000",
+      "name": "HYCUT2000 (가우징)",
+      "name_en": "HYCUT2000 (Gouging)"
+    },
+    {
+      "id": "hl_laser",
+      "name": "HL 시리즈 (레이저용접기)",
+      "name_en": "HL Series (Laser Welder)"
+    },
+    {
+      "id": "tig_beta500dp",
+      "name": "TIG BETA 500DP",
+      "name_en": "TIG BETA 500DP"
+    },
+    {
+      "id": "finearc2_600g",
+      "name": "FINE ARC II 600G",
+      "name_en": "FINE ARC II 600G"
+    },
+    {
+      "id": "dynamicauto500",
+      "name": "DYNAMIC AUTO 500",
+      "name_en": "DYNAMIC AUTO 500"
+    },
+    {
+      "id": "hi41ci",
+      "name": "Hi41CI (Digital Carriage)",
+      "name_en": "Hi41CI (Digital Carriage)"
+    },
+    {
+      "id": "xm",
+      "name": "XM 시리즈 (GMAW Pulse/TIG/MMA 겸용, 수동·휴대형)",
+      "name_en": "XM Series (GMAW Pulse/TIG/MMA Combo, Manual/Portable)"
+    }
+  ]
+}

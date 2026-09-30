@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HYUNDAI PNS 메인 미리보기</title>
+  <style>
+    :root{--navy:#0b1c3a;--pink:#e31c5f;--line:rgba(255,255,255,.25);}
+    *{box-sizing:border-box;}
+    body{margin:0;font-family:"Malgun Gothic","Pretendard",sans-serif;color:#222;background:#fff;}
+    a{text-decoration:none;color:inherit;}
+    .note{background:#fff3cd;color:#664d03;padding:10px 16px;font-size:13px;text-align:center;}
+    .visual{min-height:52vh;background:linear-gradient(120deg,#081428 0%,#12305f 55%,#88113C 100%);color:#fff;display:flex;align-items:center;padding:48px 8%;}
+    .visual h1{font-size:42px;line-height:1.25;margin:0 0 12px;}
+    .visual h1 span{color:#ffd6e4;}
+    .visual p{opacity:.9;margin:0;}
+    .langs{margin-top:22px;display:flex;flex-wrap:wrap;gap:8px;}
+    .langs a{border:1px solid var(--line);padding:6px 10px;border-radius:999px;font-size:12px;color:#fff;}
+    .sec{padding:56px 8%;}
+    .kicker{letter-spacing:.12em;font-size:12px;font-weight:800;color:#7a1840;margin:0 0 6px;}
+    h2{margin:0 0 8px;font-size:28px;}
+    .sub{color:#666;margin:0 0 24px;}
+    .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;}
+    .card{background:#f4f1f3;border-radius:10px;padding:18px;min-height:110px;}
+    .card b{display:block;margin-bottom:6px;}
+    .recruit{background:#111827;color:#fff;}
+    .recruit .kicker{color:#ffb3c9;}
+    .recruit .sub{color:#c9cdd6;}
+    .btns{display:flex;flex-wrap:wrap;gap:16px;list-style:none;padding:0;margin:28px 0 0;}
+    .btns a{display:inline-flex;align-items:center;gap:8px;border:1px solid #fff;color:#fff;padding:12px 22px;border-radius:999px;font-weight:700;}
+    .btns a.as{background:#e31c5f;border-color:#e31c5f;}
+    .btns a:hover{opacity:.9;}
+    .group{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;}
+    .group a{background:#0b1c3a;color:#fff;padding:22px;border-radius:10px;display:block;}
+    .group span{display:block;font-size:12px;opacity:.75;margin-top:6px;}
+  </style>
+</head>
+<body>
+  <div class="note">서버에 스킨을 올리지 않은 로컬 미리보기입니다. 「용접기A/S」를 누르면 트러블슈팅 화면으로 이동합니다.</div>
+  <section class="visual">
+    <div>
+      <h1>Connect with<br><span>a better world,</span><br>Hyundai <span>PNS</span></h1>
+      <p>상상을 뛰어넘어 실천하는 Best Company</p>
+      <div class="langs">
+        <a href="#">한국어</a><a href="#">English</a><a href="#">中文</a><a href="#">日本語</a>
+      </div>
+    </div>
+  </section>
+  <section class="sec">
+    <p class="kicker">BUSINESS PRODUCT</p>
+    <h2>사업제품</h2>
+    <p class="sub">HYUNDAI PNS의 용접기는 ‘최고’라고 자부합니다.</p>
+    <div class="cards">
+      <div class="card"><b>GMAW</b>범용 / 자동화</div>
+      <div class="card"><b>SAW</b>디지털 / 아날로그</div>
+      <div class="card"><b>TIG</b>TIG 시리즈</div>
+    </div>
+  </section>
+  <section class="sec recruit">
+    <p class="kicker">CAREERS</p>
+    <h2>채용공고</h2>
+    <p class="sub">채용정보 오른쪽에 용접기A/S 목록을 배치한 화면입니다.</p>
+    <ul class="btns">
+      <li>
+        <a href="https://hyundaiweld.saramin.co.kr/main/index" target="_blank" rel="noopener">채용공고 더 보기 →</a>
+      </li>
+      <li>
+        <a class="as" href="http://43.201.229.107:5005/" target="_blank" rel="noopener">용접기A/S →</a>
+      </li>
+    </ul>
+  </section>
+  <section class="sec">
+    <p class="kicker">GROUP</p>
+    <h2>계열사</h2>
+    <div class="group">
+      <a href="#">물류사업<span>HYUNDAI GLOVILLE</span></a>
+      <a href="#">특수용접재료<span>HYUNDAI SUPERTECK</span></a>
+      <a href="#">용접기<span>HYUNDAI PNS</span></a>
+    </div>
+  </section>
+</body>
+</html>

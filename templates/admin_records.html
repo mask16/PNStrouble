@@ -1,0 +1,60 @@
+{% extends "admin_base.html" %}
+{% block title %}데이터 관리{% endblock %}
+{% block content %}
+<h1>데이터 관리</h1>
+<p>행ID는 삭제 후에도 재사용하지 않습니다. 신규 배지는 is_new로 강조됩니다.</p>
+<div class="panel">
+  <div class="toolbar">
+    <input id="q" placeholder="행ID / 증상 / 기종 / 웹탭ID" style="max-width:360px">
+    <button class="btn-pri" id="btnNew" type="button">신규 등록</button>
+  </div>
+  <div class="table-wrap">
+    <table class="data-table">
+      <colgroup>
+        <col class="col-id"><col class="col-grp"><col class="col-tab"><col class="col-cat">
+        <col class="col-models"><col class="col-sym"><col class="col-cause"><col class="col-fix">
+        <col class="col-new"><col class="col-act">
+      </colgroup>
+      <thead>
+        <tr>
+          <th>행ID</th><th>그룹</th><th>웹탭ID</th><th>분류</th>
+          <th>해당기종</th><th>증상(KO)</th><th>원인(KO)</th><th>조치(KO)</th>
+          <th>신규</th><th>관리</th>
+        </tr>
+      </thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </div>
+</div>
+<dialog id="dlg">
+  <form id="frm">
+    <h2 id="dlgTitle">레코드</h2>
+    <input type="hidden" name="row_id" id="row_id">
+    <div class="grid">
+      <label>그룹<select name="group_id" id="group_id"></select></label>
+      <label>웹탭ID<select name="web_tab_id" id="web_tab_id"></select></label>
+      <label>분류<select name="category_type" id="category_type"></select></label>
+      <label>해당 기종<input name="target_models" id="target_models"></label>
+      <label>공식기술분류<input name="official_tech_class" id="official_tech_class"></label>
+      <label>전원타입<input name="power_type" id="power_type"></label>
+    </div>
+    <div class="ko-fields">
+      <label>증상(KO)<textarea name="symptom_ko" id="symptom_ko" required></textarea></label>
+      <label>원인(KO)<textarea name="cause_ko" id="cause_ko"></textarea></label>
+      <label>조치(KO)<textarea name="action_ko" id="action_ko"></textarea></label>
+    </div>
+    <label>증상(EN)<textarea name="symptom_en" id="symptom_en"></textarea></label>
+    <label>원인(EN)<textarea name="cause_en" id="cause_en"></textarea></label>
+    <label>조치(EN)<textarea name="action_en" id="action_en"></textarea></label>
+    <label><input type="checkbox" name="is_new" id="is_new" value="1"> 신규 강조</label>
+    <div class="toolbar" style="margin-top:12px">
+      <button type="button" id="btnCancel">취소</button>
+      <button class="btn-pri" type="submit">저장</button>
+    </div>
+  </form>
+</dialog>
+{% endblock %}
+{% block scripts %}
+<script src="/static/js/admin.js?v=20260904q"></script>
+<script>PNSAdmin.records();</script>
+{% endblock %}

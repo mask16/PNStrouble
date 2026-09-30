@@ -1,0 +1,1273 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>용접기 트러블슈팅 대응 시스템 | HYUNDAI POWER & SYSTEM</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+  :root{
+    --maroon:#88113C;
+    --maroon-dark:#6b0d30;
+    --maroon-light:#f7e8ee;
+    --ink:#1c1a1d;
+    --sub:#6b6670;
+    --line:#ece7eb;
+    --bg:#f3f0f2;
+    --card:#ffffff;
+    --ok:#1f7a4d;
+    --ok-bg:#e9f7f0;
+    --no:#a8323f;
+    --no-bg:#fbeceb;
+    --radius:14px;
+    --shadow:0 1px 2px rgba(30,20,25,.05), 0 10px 28px rgba(30,20,25,.06);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(1200px 420px at 8% -10%, rgba(136,17,60,.08), transparent 55%),
+      var(--bg);
+    color:var(--ink);
+    font-family:"Pretendard","Malgun Gothic","맑은 고딕",-apple-system,BlinkMacSystemFont,sans-serif;
+    line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:inherit;}
+  button,input{font-family:inherit;}
+
+  /* ---------- Header ---------- */
+  header.topbar{
+    background:linear-gradient(180deg,#941444 0%, var(--maroon) 100%);
+    color:#fff;
+    padding:12px 28px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:16px;
+    box-shadow:0 8px 24px rgba(88,10,38,.22);
+    position:sticky; top:0; z-index:50;
+  }
+  .brand{display:flex; align-items:center; gap:12px; min-width:0;}
+  .brand .mark{
+    width:38px;height:38px;border-radius:11px;
+    background:#fff; color:var(--maroon); font-weight:800;
+    display:flex;align-items:center;justify-content:center;
+    font-size:14px; letter-spacing:-0.5px;
+    box-shadow:0 2px 8px rgba(0,0,0,.12);
+  }
+  .brand .titles{display:flex; flex-direction:column; line-height:1.2;}
+  .brand .co{font-size:11px; letter-spacing:.16em; opacity:.82; font-weight:600;}
+  .brand .sys{font-size:17px; font-weight:800; letter-spacing:-0.3px;}
+  .top-actions{display:flex; align-items:center; gap:8px; flex:none;}
+  .topbar .meta{
+    font-size:12px; opacity:.88; padding:6px 10px; border-radius:999px;
+    background:rgba(255,255,255,.1); white-space:nowrap;
+  }
+  .lang-toggle{
+    flex:none; font-size:12.5px; font-weight:700; padding:7px 14px;
+    border-radius:999px; border:1.5px solid rgba(255,255,255,.45); background:transparent;
+    color:#fff; cursor:pointer; letter-spacing:.4px; text-decoration:none;
+  }
+  .lang-toggle:hover{background:rgba(255,255,255,.16);}
+  a.lang-toggle{background:rgba(255,255,255,.12);}
+
+  nav.tabs{
+    background:rgba(255,255,255,.94);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line);
+    display:flex;
+    gap:4px;
+    padding:0 18px;
+    overflow-x:auto;
+    position:sticky; top:62px; z-index:40;
+    scrollbar-width:none;
+  }
+  nav.tabs::-webkit-scrollbar{display:none;}
+  nav.tabs button{
+    appearance:none; border:none; background:none;
+    padding:14px 14px; font-size:13.5px; font-weight:700; color:var(--sub);
+    cursor:pointer; white-space:nowrap;
+    border-bottom:3px solid transparent;
+    transition:color .15s, border-color .15s, background .15s;
+    border-radius:10px 10px 0 0;
+  }
+  nav.tabs button:hover{color:var(--ink); background:#faf7f8;}
+  nav.tabs button.active{color:var(--maroon); border-bottom-color:var(--maroon); background:#fff;}
+
+  main{max-width:1080px; margin:0 auto; padding:28px 22px 72px;}
+  .view{display:none;}
+  .view.active{display:block; animation:fade .18s ease;}
+  @keyframes fade{from{opacity:.55; transform:translateY(4px);} to{opacity:1; transform:none;}}
+
+  h1.page-title{
+    font-size:24px; margin:0 0 6px; font-weight:800; letter-spacing:-.4px;
+    padding-left:12px; border-left:4px solid var(--maroon);
+  }
+  p.page-desc{color:var(--sub); font-size:14px; margin:0 0 22px; line-height:1.65; max-width:760px;}
+
+  /* ---------- Cards ---------- */
+  .card{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+  }
+  .card + .card{margin-top:14px;}
+
+  /* ---------- Search view ---------- */
+  .toolbar-card{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    padding:16px 18px 12px;
+    margin-bottom:18px;
+  }
+  .toolbar-card .search-box{margin-bottom:8px;}
+  .toolbar-card .search-box input{box-shadow:none;}
+  .filter-row{
+    display:flex; gap:8px; flex-wrap:wrap;
+    margin-bottom:12px;
+  }
+  .chip{
+    padding:8px 15px; border-radius:999px; border:1px solid var(--line);
+    background:#fff; font-size:13px; font-weight:700; color:var(--sub);
+    cursor:pointer; transition:all .12s; box-shadow:0 1px 0 rgba(30,20,25,.03);
+  }
+  .chip:hover{border-color:var(--maroon); color:var(--maroon);}
+  .chip.active{background:var(--maroon); border-color:var(--maroon); color:#fff; box-shadow:none;}
+
+  .search-box{position:relative; margin-bottom:18px;}
+  .search-box input{
+    width:100%; padding:14px 16px 14px 44px; font-size:15px;
+    border:1.5px solid var(--line); border-radius:12px;
+    background:#fff; color:var(--ink); box-shadow:var(--shadow);
+  }
+  .search-box input:focus{outline:none; border-color:var(--maroon); box-shadow:0 0 0 4px rgba(136,17,60,.12);}
+  .search-box svg{position:absolute; left:15px; top:50%; transform:translateY(-50%); opacity:.4;}
+
+  .result-count{font-size:12.5px; color:var(--sub); margin:4px 2px 0; font-weight:600;}
+
+  .symptom-item{padding:0; overflow:hidden; transition:box-shadow .15s;}
+  .symptom-item.open{box-shadow:0 8px 24px rgba(30,20,25,.08);}
+  .symptom-head{
+    padding:16px 18px; display:flex; align-items:center; justify-content:space-between;
+    cursor:pointer; gap:10px;
+  }
+  .symptom-head:hover{background:#fbf8f9;}
+  .symptom-head .stext{font-size:14.5px; font-weight:700;}
+  .symptom-head .stags{display:flex; gap:5px; flex-wrap:wrap; margin-top:5px;}
+  .tag{
+    font-size:10.5px; font-weight:700; padding:2px 8px; border-radius:5px;
+    background:var(--maroon-light); color:var(--maroon-dark);
+  }
+  .chevron{transition:transform .15s; flex:none; opacity:.5;}
+  .symptom-item.open .chevron{transform:rotate(180deg);}
+  .symptom-body{display:none; padding:0 16px 16px; background:#fbf9fa;}
+  .symptom-item.open .symptom-body{display:block; border-top:1px solid var(--line);}
+
+  table.cause-table{width:100%; border-collapse:collapse; font-size:13.3px;}
+  button:focus-visible, input:focus-visible, a:focus-visible{
+    outline:3px solid rgba(136,17,60,.28); outline-offset:2px;
+  }
+  table.cause-table th{
+    text-align:left; background:#faf7f8; color:var(--maroon-dark);
+    padding:10px 12px; font-weight:700; border-bottom:2px solid var(--line);
+    font-size:12px; letter-spacing:.02em;
+  }
+  table.cause-table td{
+    padding:11px 12px; border-bottom:1px solid var(--line); vertical-align:top;
+  }
+  table.cause-table tr:last-child td{border-bottom:none;}
+  .col-model{white-space:nowrap; color:var(--sub); font-size:12px;}
+
+  .tag-proc{background:var(--maroon-dark); color:#fff;}
+  .proc-steps{display:flex; flex-direction:column; gap:8px; padding-top:12px;}
+  .proc-step{display:flex; gap:12px; padding:12px 12px; background:#fff; border:1px solid var(--line); border-radius:10px;}
+  .proc-num{
+    flex:none; width:22px; height:22px; border-radius:50%; background:var(--maroon);
+    color:#fff; font-size:11px; font-weight:700; display:flex;
+    align-items:center; justify-content:center; margin-top:1px;
+  }
+  .proc-title{font-size:13.3px; font-weight:700; margin-bottom:2px;}
+  .proc-desc{font-size:13px; color:var(--sub); line-height:1.5;}
+
+  /* ---------- Wizard ---------- */
+  .wizard-shell{max-width:640px; margin:0 auto;}
+  .wizard-progress{
+    display:flex; align-items:center; gap:6px; margin-bottom:22px; font-size:12.5px; color:var(--sub);
+  }
+  .wizard-progress .bar{flex:1; height:6px; background:var(--line); border-radius:999px; overflow:hidden;}
+  .wizard-progress .bar > i{display:block; height:100%; background:linear-gradient(90deg,#a61a4c, var(--maroon)); border-radius:999px; transition:width .2s;}
+
+  .wiz-step{padding:28px 26px;}
+  .wiz-label{font-size:12px; font-weight:700; color:var(--maroon); text-transform:uppercase; letter-spacing:.06em; margin-bottom:8px;}
+  .wiz-title{font-size:20px; font-weight:800; margin:0 0 18px; line-height:1.4;}
+
+  .option-btn{
+    display:block; width:100%; text-align:left; padding:14px 18px; margin-bottom:8px;
+    border:1.5px solid var(--line); border-radius:12px; background:#fff;
+    font-size:14.5px; font-weight:600; color:var(--ink); cursor:pointer;
+    transition:border-color .12s, background .12s, box-shadow .12s;
+  }
+  .option-btn:hover{border-color:var(--maroon); background:var(--maroon-light); box-shadow:0 2px 10px rgba(136,17,60,.08);}
+
+  .yn-row{display:flex; gap:10px; margin-top:6px;}
+  .yn-btn{
+    flex:1; padding:16px; border-radius:12px; border:1.5px solid var(--line);
+    font-size:15px; font-weight:800; cursor:pointer; background:#fff;
+    transition:background .12s, border-color .12s;
+  }
+  .yn-btn.yes{color:var(--ok); }
+  .yn-btn.yes:hover{background:var(--ok-bg); border-color:var(--ok);}
+  .yn-btn.no{color:var(--no);}
+  .yn-btn.no:hover{background:var(--no-bg); border-color:var(--no);}
+
+  .cause-callout{
+    background:var(--maroon-light); border-radius:12px; padding:14px 16px; margin-bottom:16px;
+    font-size:14px; font-weight:600; color:var(--maroon-dark);
+  }
+
+  .cause-list-btn{
+    display:flex; align-items:flex-start; gap:12px; width:100%; text-align:left;
+    padding:14px 16px; margin-bottom:8px; border:1.5px solid var(--line); border-radius:12px;
+    background:#fff; font-size:13.8px; color:var(--ink); cursor:pointer;
+    transition:border-color .12s, background .12s, box-shadow .12s;
+  }
+  .cause-list-btn:hover{border-color:var(--maroon); background:var(--maroon-light); box-shadow:0 2px 10px rgba(136,17,60,.08);}
+  .cause-list-btn .num{
+    flex:none; width:24px; height:24px; border-radius:50%; background:var(--maroon-light);
+    color:var(--maroon-dark); font-size:12.5px; font-weight:800; display:flex; align-items:center; justify-content:center;
+  }
+  .cause-list-btn .txt{flex:1; font-weight:600; padding-top:2px;}
+  .cause-list-btn.none-btn{border-style:dashed; color:var(--sub); justify-content:center;}
+  .cause-list-btn.none-btn .txt{flex:none; font-weight:600;}
+
+  .result-box{padding:18px; border-radius:12px; margin-bottom:14px;}
+  .result-box.solved{background:var(--ok-bg); border:1px solid #bfe4cf;}
+  .result-box.unsolved{background:var(--no-bg); border:1px solid #f0c6c9;}
+  .result-box .rl{font-size:11.5px; font-weight:800; letter-spacing:.05em; text-transform:uppercase; margin-bottom:6px;}
+  .result-box.solved .rl{color:var(--ok);}
+  .result-box.unsolved .rl{color:var(--no);}
+  .result-box .rt{font-size:15px; font-weight:700; margin-bottom:4px;}
+  .result-box .rd{font-size:13.5px; color:var(--ink);}
+
+  .btn-row{display:flex; gap:8px; margin-top:18px;}
+  .btn{
+    padding:11px 18px; border-radius:10px; border:1.5px solid var(--line); background:#fff;
+    font-size:13.5px; font-weight:700; cursor:pointer; color:var(--ink);
+    transition:background .12s, border-color .12s, color .12s, box-shadow .12s;
+  }
+  .btn:hover{border-color:var(--maroon); color:var(--maroon);}
+  .btn.primary{background:var(--maroon); border-color:var(--maroon); color:#fff; box-shadow:0 4px 12px rgba(136,17,60,.22);}
+  .btn.primary:hover{background:var(--maroon-dark); color:#fff;}
+  .btn.ghost{border-color:transparent; color:var(--sub);}
+
+  /* ---------- Common / static views ---------- */
+  .section-h{
+    font-size:16px; font-weight:800; margin:28px 0 12px; padding:2px 0 2px 12px;
+    border-left:3px solid var(--maroon);
+  }
+  .section-h:first-child{margin-top:0;}
+  .img-card{padding:18px; text-align:center; background:#fff;}
+  .img-card img{max-width:100%; border-radius:10px;}
+  .img-caption{font-size:12.5px; color:var(--sub); margin-top:8px;}
+  ul.checklist{margin:8px 0 0; padding-left:20px; font-size:13.8px;}
+  ul.checklist li{margin-bottom:5px;}
+
+  table.simple3{width:100%; border-collapse:collapse; font-size:13.2px;}
+  table.simple3 th{background:#faf7f8; color:var(--maroon-dark); padding:11px 12px; text-align:left; font-size:12px; border-bottom:2px solid var(--line); letter-spacing:.02em;}
+  table.simple3 td{padding:12px; border-bottom:1px solid var(--line); vertical-align:top; white-space:pre-line;}
+  table.simple3 tr:last-child td{border-bottom:none;}
+  table.simple3 tbody tr:hover td{background:#fbf8f9;}
+
+  .daily-block{padding:18px 20px; margin-bottom:12px;}
+  .daily-block h3{margin:0 0 8px; font-size:15px; color:var(--maroon-dark);}
+  .daily-block ul{margin:0; padding-left:18px; font-size:13.5px;}
+  .daily-block li{margin-bottom:6px;}
+
+  .empty-state{
+    padding:48px 24px; text-align:center; color:var(--sub); font-size:14px;
+    border-style:dashed; background:#faf7f8;
+  }
+  .search-more{
+    display:block; width:100%; margin-top:14px; padding:12px 16px;
+    border-radius:12px; font-size:14px; font-weight:700;
+  }
+
+  footer{
+    text-align:center; padding:28px 16px 36px; color:var(--sub); font-size:12px;
+    border-top:1px solid var(--line); background:rgba(255,255,255,.55);
+  }
+
+  tr.row-new td{background:#FFF9C4 !important;}
+  .cell-new{background:#FFF9C4; padding:1px 3px; border-radius:3px;}
+
+  /* ---------- Duty cycle calculator ---------- */
+  .duty-form{display:grid; grid-template-columns:1fr 1fr 1fr; gap:14px; margin-bottom:16px;}
+  .duty-field label{display:block; font-size:12.5px; color:var(--sub); margin-bottom:6px; font-weight:600;}
+  .duty-field input{width:100%; padding:12px 14px; border:1.5px solid var(--line); border-radius:10px; font-size:14px; box-sizing:border-box;}
+  .duty-field input:focus{outline:none; border-color:var(--maroon); box-shadow:0 0 0 4px rgba(136,17,60,.12);}
+  .duty-result{margin-top:4px; padding:18px 20px; border-radius:12px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;}
+  .duty-result.ok{background:#eaf7ee; border:1px solid #b7e3c3;}
+  .duty-result.warn{background:#fdecec; border:1px solid #f3b9b9;}
+  .duty-result .label{font-size:13px; color:var(--sub);}
+  .duty-result .value{font-size:26px; font-weight:800;}
+  .duty-result.ok .value{color:#1e8a44;}
+  .duty-result.warn .value{color:var(--maroon);}
+  .duty-note{font-size:12.5px; color:var(--sub); margin-top:8px; line-height:1.6;}
+  table.cable-table{width:100%; border-collapse:collapse; font-size:12.3px; text-align:center;}
+  table.cable-table th, table.cable-table td{border:1px solid var(--line); padding:6px 4px;}
+  table.cable-table th{background:#faf7f8; color:var(--maroon-dark); font-weight:700;}
+  table.cable-table tbody th{background:#fff; color:var(--ink); text-align:right; padding-right:8px;}
+  table.cable-table td.hl{background:#fdecec; font-weight:700; color:var(--maroon);}
+
+  @media (max-width:640px){
+    header.topbar{padding:10px 14px;}
+    .brand .sys{font-size:15px;}
+    .topbar .meta{display:none;}
+    nav.tabs{top:56px; padding:0 8px;}
+    main{padding:18px 14px 60px;}
+    h1.page-title{font-size:20px;}
+    .wiz-step{padding:20px 16px;}
+    .duty-form{grid-template-columns:1fr;}
+  }
+
+  /* ---------- Responsive table -> card conversion (mobile) ---------- */
+  @media (max-width:680px){
+    table.cause-table, table.simple3{ border:none; }
+    table.cause-table thead, table.simple3 thead{ display:none; }
+    table.cause-table tbody, table.simple3 tbody{ display:block; }
+    table.cause-table tr, table.simple3 tr{
+      display:block; border:1px solid var(--line); border-radius:9px;
+      padding:10px 12px; margin-bottom:10px; background:#fff;
+    }
+    table.cause-table tr:last-child, table.simple3 tr:last-child{ margin-bottom:0; }
+    table.cause-table td, table.simple3 td{
+      display:flex; gap:12px; justify-content:space-between; align-items:flex-start;
+      padding:6px 0; border-bottom:1px solid var(--line); text-align:right; white-space:pre-line;
+    }
+    table.cause-table td:last-child, table.simple3 td:last-child{ border-bottom:none; }
+    table.cause-table td::before, table.simple3 td::before{
+      content:attr(data-label); flex:none; text-align:left; font-weight:700;
+      font-size:11.5px; color:var(--maroon-dark); padding-top:1px; white-space:nowrap;
+    }
+    table.cause-table td[data-title="1"], table.simple3 td[data-title="1"]{
+      display:block; text-align:left; font-weight:700; font-size:14px; border-bottom:1px solid var(--line);
+      margin-bottom:2px; padding-bottom:8px;
+    }
+    table.cause-table td[data-title="1"]::before, table.simple3 td[data-title="1"]::before{
+      content:attr(data-label); display:block; font-size:11px; font-weight:700; color:var(--maroon-dark); margin-bottom:3px;
+    }
+    #view-machine table.simple3 td,
+    #view-weld table.simple3 td,
+    #view-history table.cause-table td{
+      display:flex; flex-direction:column; align-items:flex-start; justify-content:flex-start;
+      gap:4px; text-align:left;
+    }
+    #view-machine table.simple3 td::before,
+    #view-weld table.simple3 td::before,
+    #view-history table.cause-table td::before{
+      display:block; text-align:left; margin-bottom:0;
+    }
+    table.cable-table{ display:block; overflow-x:auto; white-space:nowrap; -webkit-overflow-scrolling:touch; }
+    .cable-scroll-hint{ display:block; font-size:11.5px; color:var(--sub); margin-bottom:6px; }
+  }
+  .cable-scroll-hint{ display:none; }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="mark">HW</div>
+    <div class="titles">
+      <span class="co">HYUNDAI POWER &amp; SYSTEM</span>
+      <span class="sys" data-en="Welding Troubleshooting">용접기 트러블슈팅</span>
+    </div>
+  </div>
+  <div class="top-actions">
+    <div class="meta" data-en="Customer Support Guide">고객 지원가이드</div>
+    <a href="/login" class="lang-toggle">Admin</a>
+    <button id="langToggle" class="lang-toggle" type="button">EN</button>
+  </div>
+</header>
+
+<nav class="tabs" id="tabs">
+  <button data-view="search" class="active" data-en="Symptom Search">증상 검색</button>
+  <button data-view="wizard" data-en="Step-by-Step Diagnosis">단계별 진단</button>
+  <button data-view="common" data-en="Common Check Points">공통 점검포인트</button>
+  <button data-view="duty" data-en="Duty Cycle Calculator">사용률 확인</button>
+  <button data-view="machine" data-en="Common Machine Issues">공통 기기이상</button>
+  <button data-view="weld" data-en="Weld Defects">용접결함</button>
+  <button data-view="daily" data-en="Daily Inspection">일상 점검</button>
+  <button data-view="history" data-en="Past Service History Search">과거 AS 이력</button>
+</nav>
+
+<main>
+
+  <!-- ============ SEARCH VIEW ============ -->
+  <section class="view active" id="view-search">
+    <h1 class="page-title" data-en="Symptom Search">증상 검색</h1>
+    <p class="page-desc" data-en="Select a model and search for a symptom to instantly see the registered causes and inspection/repair steps.">기종을 선택하고 증상을 검색하면, 등록된 원인과 점검·조치 방법을 바로 확인할 수 있습니다.</p>
+
+    <div class="toolbar-card">
+      <div class="filter-row" id="modelChips"></div>
+      <div class="search-box">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+        <input type="text" id="searchInput" placeholder="증상을 입력하세요 (예: 가스, 아크, 소음, 송급 ...)" data-en-placeholder="Enter a symptom (e.g., gas, arc, noise, feed ...)">
+      </div>
+      <div class="result-count" id="resultCount"></div>
+    </div>
+    <div id="resultList"></div>
+  </section>
+
+  <!-- ============ WIZARD VIEW ============ -->
+  <section class="view" id="view-wizard">
+    <h1 class="page-title" data-en="Step-by-Step Diagnosis">단계별 진단</h1>
+    <p class="page-desc" data-en="Diagnose step by step: Model &#8594; Symptom &#8594; Cause.">기종 → 증상 → 원인 순서로 하나씩 확인하며 진단합니다.</p>
+    <div class="wizard-shell">
+      <div id="wizLangNote" style="display:none; padding:0 0 10px; font-size:12.5px; color:var(--sub);">Model-specific content is currently available in Korean only. English translation is in progress.</div>
+      <div class="wizard-progress">
+        <span id="wizStepLabel">1 / 3</span>
+        <div class="bar"><i id="wizBar" style="width:33%"></i></div>
+      </div>
+      <div class="card wiz-step" id="wizContent"></div>
+    </div>
+  </section>
+
+  <!-- ============ HISTORY SEARCH VIEW ============ -->
+  <section class="view" id="view-history">
+    <h1 class="page-title" data-en="Past Service History Search">과거 AS 이력 검색</h1>
+    <p class="page-desc" data-en="Raw records of 543 field service cases from 2018 to June 2026. This is not a curated cause/action manual, but a reference you can search directly by ticket number, equipment name, symptom, and repair details.">2018년 ~ 2026년 6월 현장 AS 이력 543건의 원본 기록입니다. 정리된 원인·조치 매뉴얼이 아니라, 실제 접수번호·장비명·증상·수리내용을 그대로 검색할 수 있는 참고 자료입니다.</p>
+
+    <div class="toolbar-card">
+      <div class="search-box">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+        <input type="text" id="historySearchInput" placeholder="장비명, 증상, 수리내용, 접수번호로 검색 (예: LIBERO, PCB, 아크불량, HWDS-24...)" data-en-placeholder="Search by equipment, symptom, repair details, or ticket number (e.g., LIBERO, PCB, arc fault, HWDS-24...)">
+      </div>
+      <div class="result-count" id="historyResultCount"></div>
+    </div>
+    <div id="historyResultList"></div>
+  </section>
+
+  <!-- ============ COMMON CHECKPOINTS VIEW ============ -->
+  <section class="view" id="view-common">
+    <h1 class="page-title" data-en="Common Check Points">공통 점검 포인트</h1>
+    <p class="page-desc" data-en="Common items to check first during troubleshooting, regardless of model.">기종에 관계없이 트러블 슈팅 시 가장 먼저 확인해야 할 공통 항목입니다.</p>
+
+    <div class="section-h" data-en="0.1 Overall Wiring and Control Block Diagram">0.1 용접기 종합결선과 제어 블록도</div>
+    <div class="card img-card"><img id="imgBlock" alt="종합결선도"></div>
+
+    <div class="section-h" data-en="0.2 Wiring and Connection Check Points">0.2 배선, 접속 체크 포인트</div>
+    <div class="card img-card">
+      <img id="imgPcb" alt="PCB1 (Hi400i 메인 제어보드) 커넥터 위치">
+      <div class="img-caption" data-en="Example PCB1 connector locations (excerpt from Hi400i service manual — connector numbers (J/CN) vary by model)">PCB1 커넥터 위치 예시 (Hi400i 서비스매뉴얼 발췌 — 커넥터 번호(J/CN)는 기종별로 다릅니다)</div>
+    </div>
+    <div class="card" style="padding:16px 18px; margin-top:12px;">
+      <strong style="font-size:13.8px;" data-en="Wiring check">결선 확인</strong>
+      <ul class="checklist">
+        <li data-en="Is any connector loose or disconnected?">커넥터는 빠져 있지 않는지?</li>
+        <li data-en="Is any jumper/short wire disconnected?">쇼트선은 빠져 있지 않는지?</li>
+        <li data-en="Are any connections loose? (open circuit, poor contact)">접속부분이 느슨하지 않는지? (단선, 접촉)</li>
+        <li data-en="Is the wiring correct and is the proper harness connected?">정확한 배선 및 바른 하네스가 연결되어 있는지?</li>
+      </ul>
+    </div>
+
+    <div class="section-h" data-en="0.3 How to Read Errors">0.3 에러 보는법</div>
+    <div class="card img-card"><img id="imgPanel" alt="에러 로그 표시 화면 예시" style="max-width:420px;"></div>
+    <div class="img-caption" data-en="Example error log display screen (based on Hi400i HMI — screen layout varies by model)">에러 로그(Error Log) 표시 화면 예시 (Hi400i HMI 기준 — 화면 구성은 기종별로 다릅니다)</div>
+    <p class="page-desc" style="margin-top:10px;" data-en="After checking the error code (Err****) on the panel screen, find the model and symptom in [Symptom Search] or [Step-by-Step Diagnosis] to see the cause and remedy.">패널 화면에서 에러 코드(Err****)를 확인한 뒤, [증상 검색] 또는 [단계별 진단]에서 해당 기종·증상을 찾아 원인과 조치를 확인합니다.</p>
+
+    <div class="section-h" data-en="0.4 Common Response Procedure">0.4 공통 대응 절차</div>
+    <div class="card" style="padding:16px 18px;">
+      <ol style="margin:0; padding-left:18px; font-size:13.8px;">
+        <li style="margin-bottom:6px;" data-en="Identify the symptom (abnormal condition).">증상(이상현상)을 확인한다.</li>
+        <li style="margin-bottom:6px;" data-en="Identify the applicable model.">해당 기종(모델)을 확인한다.</li>
+        <li style="margin-bottom:6px;" data-en="In the model-specific table, check the cause items for the symptom in order.">기종별 표에서 증상에 해당하는 원인 항목을 순서대로 점검한다.</li>
+        <li style="margin-bottom:6px;" data-en="If the cause is confirmed (YES), perform the [inspection and action].">원인이 확인되면(YES) [점검 및 조치]를 실시한다.</li>
+        <li style="margin-bottom:6px;" data-en="If not the cause (NO), move to the next cause item and repeat.">원인이 아니면(NO) 다음 원인 항목으로 넘어가 반복 점검한다.</li>
+        <li data-en="If the symptom recurs after the action, refer to the service manual for the model or contact our service representative or technical department.">조치 후에도 증상이 재발하면, 해당 기종의 서비스 매뉴얼을 참조하거나 당사 서비스 담당자 및 기술부에 문의한다.</li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ============ MACHINE ISSUES VIEW ============ -->
+  <section class="view" id="view-machine">
+    <h1 class="page-title" data-en="Common Machine Issues and Remedies (Any Model)">공통 기기이상과 대책 (기종 무관)</h1>
+    <p class="page-desc" data-en="General issues and remedies that can occur across welding machines in general, not limited to a specific model.">특정 기종에 한정되지 않는, 용접기 전반에서 발생할 수 있는 일반적인 이상현상과 대책입니다.</p>
+    <div class="card" style="overflow-x:auto;">
+      <table class="simple3" id="machineTable"></table>
+    </div>
+  </section>
+
+  <!-- ============ WELD DEFECTS VIEW ============ -->
+  <section class="view" id="view-weld">
+    <h1 class="page-title" data-en="Weld Defect Causes and Remedies">용접결함 원인과 대책</h1>
+    <p class="page-desc" data-en="Causes and remedies for weld-quality defects (bead, porosity, etc.), not machine faults.">용접기 자체의 고장이 아닌, 용접 품질(비드/기공 등) 관련 결함의 원인과 대책입니다.</p>
+    <div class="card" style="overflow-x:auto;">
+      <table class="simple3" id="weldTable"></table>
+    </div>
+  </section>
+
+  <!-- ============ DAILY CHECK VIEW ============ -->
+  <section class="view" id="view-daily">
+    <h1 class="page-title" data-en="Daily Equipment Inspection">기구의 일상 점검</h1>
+    <p class="page-desc" data-en="Items to inspect regularly to prevent failures.">고장 예방을 위해 정기적으로 점검해야 할 항목입니다.</p>
+    <div id="dailyList"></div>
+  </section>
+
+  <!-- ============ DUTY CYCLE CALCULATOR VIEW ============ -->
+  <section class="view" id="view-duty">
+    <h1 class="page-title" data-en="Duty Cycle Calculator">사용률 확인</h1>
+    <p class="page-desc" data-en="Enter the rated output current and the actual current used to calculate the permissible duty cycle for that condition. Also refer to the cable sizing tables below.">정격출력전류와 실제 사용 전류를 입력하면, 그 조건에서의 허용사용률을 계산합니다. 아래 케이블 선정표도 함께 참고하세요.</p>
+
+    <div class="card" style="padding:18px 20px;">
+      <div class="duty-form">
+        <div class="duty-field">
+          <label data-en="Rated Output Current (A)">정격출력전류 (A)</label>
+          <input type="number" id="dutyRated" placeholder="예: 400" value="400">
+        </div>
+        <div class="duty-field">
+          <label data-en="Actual Current Used (A)">실제 사용 전류 (A)</label>
+          <input type="number" id="dutyActual" placeholder="예: 360" value="360">
+        </div>
+        <div class="duty-field">
+          <label data-en="Rated Duty Cycle (%)">정격 사용률 (%)</label>
+          <input type="number" id="dutyRatedPct" placeholder="예: 60" value="60">
+        </div>
+      </div>
+      <div class="duty-result" id="dutyResult">
+        <div>
+          <div class="label" data-en="Permissible Duty Cycle (based on actual current used)">허용사용률 (실제 사용 전류 기준)</div>
+          <div class="value" id="dutyValue">-</div>
+        </div>
+        <div style="font-size:12.5px; color:var(--sub); text-align:right;">
+          <span data-en="Permissible duty cycle = (rated output current &#247; actual current)&#178; &#215; rated duty cycle">허용사용률 = (정격출력전류 ÷ 실제사용전류)² × 정격사용률</span>
+        </div>
+      </div>
+      <div class="duty-note">
+        <span data-en="&#8251; Duty cycle testing is based on an ambient temperature of 40&#8451;; ambient temperatures in different regions abroad must be considered separately.<br>&#8251; Since most job sites do not work on a strict 10-minute cycle, it is also good practice to check the actual welding cycle at the site.<br>&#8251; Note: in practice, the welding current used on site is often well below the maximum output current of the machine.">※ 대기온도 40℃ 기준으로 사용률 테스트를 진행한 값이며, 해외 각 지역의 기온은 별도로 고려해야 합니다.<br>
+        ※ 실제 용접기 사용 시 10분 주기로 작업하지 않는 현장이 대다수이므로, 현장의 실제 용접 주기를 함께 확인하는 것이 좋습니다.<br>
+        ※ 참고: 실제 현장에서 사용하는 용접전류는 용접기의 최대 출력 전류 가까이 사용하지는 않는 경우가 많습니다.</span>
+      </div>
+    </div>
+
+    <div class="section-h" style="margin-top:22px;" data-en="Secondary Cable (Output, Negative) Selection Criteria <span style=&quot;font-weight:400; font-size:12px; color:var(--sub);&quot;>(Unit: mm&sup2;)</span>">2차케이블(출력, 마이너스) 선정 기준 <span style="font-weight:400; font-size:12px; color:var(--sub);">(단위: ㎟)</span></div>
+    <div class="card" style="overflow-x:auto; padding:14px;">
+      <p class="cable-scroll-hint" data-en="Swipe sideways to see the full table &#8594;">← 옆으로 스크롤하면 표 전체를 볼 수 있습니다 →</p>
+      <table class="cable-table" id="cableTable"></table>
+      <p style="font-size:11.8px; color:var(--sub); margin:10px 2px 0;" data-en="&#8251; The table above applies when using cabtyre (captyre) cables. For DC use, sizes are based on a voltage drop of 4V or less; for AC use, use one size larger.">
+        ※ 위 표는 캡타이어 케이블 사용 시의 선택표입니다. 직류 사용 시 전압강하 4V 이하의 단면적(㎟)이며, 교류 사용 시에는 한 단계 큰 치수를 사용하십시오.
+      </p>
+    </div>
+
+    <div class="section-h" style="margin-top:18px;" data-en="Table 1. Output Cable Size vs. Rated Welding Output Current by Duty Cycle">표1. 사용률에 따른 용접 정격출력 전류대비 출력 케이블 크기</div>
+    <div class="card" style="overflow-x:auto; padding:14px;">
+      <p class="cable-scroll-hint" data-en="Swipe sideways to see the full table &#8594;">← 옆으로 스크롤하면 표 전체를 볼 수 있습니다 →</p>
+      <table class="cable-table" id="cableTable2"></table>
+      <p style="font-size:11.8px; color:var(--sub); margin:10px 2px 0;" data-en="&#8251; Table 1 shows cable size versus welding output current per IEC 60974-12.">
+        ※ 표1은 IEC 60974-12에 따른 용접 출력전류 대비 케이블 크기를 나타낸 것입니다.
+      </p>
+    </div>
+
+    <div class="section-h" style="margin-top:18px;" data-en="Example">예시</div>
+    <div class="card" style="padding:14px 18px; font-size:13px; line-height:1.9;" data-en="Secondary cable / negative cable selection example)<br>WELDING CABLE&nbsp;&nbsp;: Hi400P&#215;3Line&#215;<strong style=&quot;color:var(--maroon);&quot;>95</strong>sq-10M water-cooled<br>EARTH CABLE&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;: <strong style=&quot;color:var(--maroon);&quot;>70</strong>sq&#215;WCT&#215;3M">
+      2차 케이블, 마이너스 케이블 선정 예)<br>
+      WELDING CABLE&nbsp;&nbsp;: Hi400P×3Line×<strong style="color:var(--maroon);">95</strong>sq-10M 수냉<br>
+      EARTH CABLE&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;: <strong style="color:var(--maroon);">70</strong>sq×WCT×3M
+    </div>
+  </section>
+
+</main>
+
+<footer data-en="&#169; HYUNDAI POWER &amp; SYSTEM &#183; Welding Troubleshooting System">© HYUNDAI POWER &amp; SYSTEM · 용접기 트러블슈팅 대응 시스템</footer>
+
+<script>
+let LANG = 'ko';
+
+let DATA = {models:[], groups:[], history:[], common:{machineIssues:[], weldDefects:[], dailyCheck:[]}};
+const IMAGES = {
+  block: "/static/img/block.png",
+  block_en: "/static/img/block_en.png",
+  pcb: "/static/img/pcb.jpg",
+  pcb_en: "/static/img/pcb_en.png",
+  panel: "/static/img/panel.jpg",
+  panel_en: "/static/img/panel_en.png"
+};
+function withFallback(ko, en){
+  const e = (en||'').trim();
+  if (e) return e;
+  if (!(ko||'').trim()) return '';
+  return ko + (LANG==='en' ? ' (Translation pending)' : '');
+}
+
+function renderBlockDiagram(){
+  document.getElementById('imgBlock').src = (LANG === 'en' && IMAGES.block_en) ? IMAGES.block_en : IMAGES.block;
+  document.getElementById('imgPcb').src = (LANG === 'en' && IMAGES.pcb_en) ? IMAGES.pcb_en : IMAGES.pcb;
+  document.getElementById('imgPanel').src = (LANG === 'en' && IMAGES.panel_en) ? IMAGES.panel_en : IMAGES.panel;
+}
+
+
+/* ---------------- Tabs ---------------- */
+const tabButtons = document.querySelectorAll('nav.tabs button');
+tabButtons.forEach(btn => {
+  btn.addEventListener('click', () => {
+    tabButtons.forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    document.getElementById('view-' + btn.dataset.view).classList.add('active');
+    ensureView(btn.dataset.view);
+  });
+});
+
+/* ---------------- Search view ---------------- */
+let activeModelId = 'all';
+let viewingGroupId = null;
+
+function getGroupOf(modelId){
+  return (DATA.groups || []).find(g => g.memberIds.includes(modelId));
+}
+
+const I18N = {
+  ko: {
+    allModels: '전체 기종', backAllModels: '← 전체 기종',
+    step1: 'Step 1', whichModel: '어떤 기종입니까?',
+    backModel: '← 기종 다시 선택', whichSymptom: '어떤 증상이 발생했습니까?',
+    backSymptom: '← 증상 다시 선택', chooseCause: '다음 중 가장 가까운 원인을 선택하세요',
+    noneCause: '해당하는 원인이 없습니다', procTag: '점검절차',
+    backToCauseList: '← 원인 목록으로', diagResult: '진단 결과',
+    causeConfirmed: '원인 확인됨', checkAction: '점검 및 조치:', applicableModel: '해당 기종:',
+    restartDiag: '처음부터 다시 진단', unsolvedTitle: '등록된 원인으로 해결되지 않음',
+    unsolvedDescPrefix: '증상에 등록된 원인 중 해당하는 항목이 없습니다.',
+    unsolvedDescSuffix: '해당 기종의 서비스 매뉴얼을 참조하거나 당사 서비스 담당자 및 기술부에 문의하세요.',
+    stepsUnit: '단계', causesUnit: '원인', countUnit: '건',
+    causeCol: '원인', actionCol: '점검 및 조치', modelCol: '해당 기종',
+    noResults: '검색 결과가 없습니다. 다른 검색어나 기종을 선택해보세요.',
+  },
+  en: {
+    allModels: 'All Models', backAllModels: '← All Models',
+    step1: 'Step 1', whichModel: 'Which model?',
+    backModel: '← Choose model again', whichSymptom: 'What symptom occurred?',
+    backSymptom: '← Choose symptom again', chooseCause: 'Select the closest matching cause below',
+    noneCause: 'None of these match', procTag: 'Procedure',
+    backToCauseList: '← Back to cause list', diagResult: 'Diagnosis Result',
+    causeConfirmed: 'Cause Confirmed', checkAction: 'Inspection & Action:', applicableModel: 'Applicable model(s):',
+    restartDiag: 'Restart Diagnosis', unsolvedTitle: 'Not resolved by registered causes',
+    unsolvedDescPrefix: 'No registered cause matches the symptom',
+    unsolvedDescSuffix: 'Refer to the service manual for this model, or contact our service representative or technical department.',
+    stepsUnit: 'steps', causesUnit: 'causes', countUnit: '',
+    causeCol: 'Cause', actionCol: 'Inspection & Action', modelCol: 'Applicable Model(s)',
+    noResults: 'No results found. Try a different search term or model.',
+  },
+};
+function t(key){ return I18N[LANG][key]; }
+
+function renderModelChips(){
+  const wrap = document.getElementById('modelChips');
+  wrap.innerHTML = '';
+  const groups = DATA.groups || [];
+  const groupedIds = new Set(groups.flatMap(g => g.memberIds));
+
+  const addChip = (label, isActive, onClick) => {
+    const chip = document.createElement('button');
+    chip.className = 'chip' + (isActive ? ' active' : '');
+    chip.textContent = label;
+    chip.addEventListener('click', onClick);
+    wrap.appendChild(chip);
+  };
+
+  if (viewingGroupId){
+    const group = groups.find(g => g.id === viewingGroupId);
+    addChip(t('backAllModels'), false, () => { viewingGroupId = null; activeModelId = 'all'; renderModelChips(); refreshSearch(); });
+    addChip(t('allModels'), activeModelId === 'all', () => { activeModelId = 'all'; renderModelChips(); refreshSearch(); });
+    group.memberIds.forEach(mid => {
+      const m = DATA.models.find(x => x.id === mid);
+      const mLabel = ((LANG === 'en' && m.name_en) ? m.name_en : m.name).split(' (')[0];
+      addChip(mLabel, activeModelId === mid, () => { activeModelId = mid; renderModelChips(); refreshSearch(); });
+    });
+    return;
+  }
+
+  addChip(t('allModels'), activeModelId === 'all', () => { activeModelId = 'all'; viewingGroupId = null; renderModelChips(); refreshSearch(); });
+  groups.forEach(g => {
+    const label = (LANG === 'en' && g.name_en) ? g.name_en : g.name;
+    addChip(label, false, () => { viewingGroupId = g.id; activeModelId = 'all'; renderModelChips(); refreshSearch(); });
+  });
+  DATA.models.filter(m => !groupedIds.has(m.id)).forEach(m => {
+    const mLabel = ((LANG === 'en' && m.name_en) ? m.name_en : m.name).split(' (')[0];
+    addChip(mLabel, activeModelId === m.id, () => { activeModelId = m.id; viewingGroupId = null; renderModelChips(); refreshSearch(); });
+  });
+}
+
+const SEARCH_PAGE = 50;
+let resultLimit = SEARCH_PAGE;
+let searchIndex = [];
+let shownSearchItems = [];
+let groupMemberCache = { id: null, set: null };
+const ESC_MAP = {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'};
+
+function rebuildSearchIndex(){
+  const list = [];
+  (DATA.models || []).forEach(m => {
+    const modelNameLoc = (LANG === 'en' && m.name_en) ? m.name_en : m.name;
+    (m.symptoms || []).forEach(s => {
+      const hay = [s.symptom || '', s.symptom_en || ''];
+      (s.causes || []).forEach(c => {
+        hay.push(c.cause || '', c.cause_en || '');
+      });
+      list.push({
+        modelName: modelNameLoc,
+        modelId: m.id,
+        symptom: (LANG === 'en') ? withFallback(s.symptom, s.symptom_en) : s.symptom,
+        symptomKo: s.symptom,
+        causes: s.causes || [],
+        category: s.category,
+        hasEn: LANG === 'en' && !!s.symptom_en,
+        hay: hay.join('\n').toLowerCase()
+      });
+    });
+  });
+  searchIndex = list;
+}
+
+function groupMembers(groupId){
+  if (groupMemberCache.id === groupId && groupMemberCache.set) return groupMemberCache.set;
+  const group = (DATA.groups || []).find(g => g.id === groupId);
+  const set = new Set(group ? group.memberIds : []);
+  groupMemberCache = { id: groupId, set };
+  return set;
+}
+
+function getFilteredSymptoms(){
+  const q = document.getElementById('searchInput').value.trim().toLowerCase();
+  let list = searchIndex;
+  if (activeModelId !== 'all') {
+    list = list.filter(it => it.modelId === activeModelId);
+  } else if (viewingGroupId) {
+    const ids = groupMembers(viewingGroupId);
+    list = list.filter(it => ids.has(it.modelId));
+  }
+  if (q) list = list.filter(it => it.hay.includes(q));
+  return { q, items: list };
+}
+
+function causeBodyHtml(it){
+  const isProc = it.category === '점검절차';
+  if (isProc) {
+    let stepsHtml = '<div class="proc-steps">';
+    it.causes.forEach((c, i) => {
+      const causeTxt = (LANG === 'en') ? withFallback(c.cause, c.cause_en) : c.cause;
+      const actionTxt = (LANG === 'en') ? withFallback(c.action, c.action_en) : c.action;
+      stepsHtml += `<div class="proc-step"><div class="proc-num">${i+1}</div><div><div class="proc-title">${escapeHtml(causeTxt)}</div><div class="proc-desc">${escapeHtml(actionTxt)}</div></div></div>`;
+    });
+    return stepsHtml + '</div>';
+  }
+  let rows = '';
+  it.causes.forEach(c => {
+    const causeTxt = (LANG === 'en') ? withFallback(c.cause, c.cause_en) : c.cause;
+    const actionTxt = (LANG === 'en') ? withFallback(c.action, c.action_en) : c.action;
+    rows += `<tr${c.isNew ? ' class="row-new"' : ''}><td data-title="1" data-label="${t('causeCol')}">${c.isNew ? '<span class="cell-new">NEW</span> ' : ''}${escapeHtml(causeTxt)}</td><td data-label="${t('actionCol')}">${escapeHtml(actionTxt)}</td><td class="col-model" data-label="${t('modelCol')}">${escapeHtml(translateModelTags(c.models).join(', '))}</td></tr>`;
+  });
+  return `<table class="cause-table"><thead><tr><th style="width:34%">${t('causeCol')}</th><th style="width:44%">${t('actionCol')}</th><th style="width:22%">${t('modelCol')}</th></tr></thead><tbody>${rows}</tbody></table>`;
+}
+
+function renderResults(){
+  const { q, items } = getFilteredSymptoms();
+  document.getElementById('resultCount').textContent = LANG === 'en'
+    ? (items.length + ' symptom(s) found.')
+    : (items.length + '건의 증상이 검색되었습니다.');
+  const listEl = document.getElementById('resultList');
+  const shown = items.slice(0, resultLimit);
+  shownSearchItems = shown;
+
+  if (items.length === 0){
+    listEl.innerHTML = `<div class="card empty-state">${t('noResults')}</div>`;
+    return;
+  }
+
+  const parts = [];
+  const untranslatedCount = LANG === 'en' ? items.filter(it => !it.hasEn).length : 0;
+  if (untranslatedCount > 0){
+    const noteText = untranslatedCount === items.length
+      ? 'Model-specific content below is currently available in Korean only. English translation is in progress.'
+      : `${untranslatedCount} of ${items.length} result(s) below are still Korean-only. English translation is in progress.`;
+    parts.push(`<div class="card" style="padding:10px 14px; font-size:12.5px; color:var(--sub); background:#faf7f8;">${escapeHtml(noteText)}</div>`);
+  }
+
+  const openFirst = !!(q && shown.length && shown.length <= 12);
+  shown.forEach((it, idx) => {
+    const isProc = it.category === '점검절차';
+    const open = openFirst && idx === 0;
+    parts.push(
+      `<div class="card symptom-item${open ? ' open' : ''}" data-i="${idx}">` +
+      `<div class="symptom-head"><div><div class="stext">${escapeHtml(it.symptom)}</div>` +
+      `<div class="stags">${isProc ? `<span class="tag tag-proc">${t('procTag')}</span>` : ''}<span class="tag">${escapeHtml(it.modelName)}</span><span class="tag">${it.causes.length} ${isProc ? t('stepsUnit') : t('causesUnit')}${t('countUnit')}</span></div></div>` +
+      `<svg class="chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 9l6 6 6-6"/></svg></div>` +
+      `<div class="symptom-body"${open ? ' data-ready="1"' : ''}>${open ? causeBodyHtml(it) : ''}</div></div>`
+    );
+  });
+
+  if (items.length > shown.length){
+    const more = Math.min(SEARCH_PAGE, items.length - shown.length);
+    const label = LANG === 'en'
+      ? `Show ${more} more (${items.length - shown.length} remaining)`
+      : `다음 ${more}건 더 보기 (남은 ${items.length - shown.length}건)`;
+    parts.push(`<button type="button" class="btn search-more" id="searchMore">${label}</button>`);
+  }
+  listEl.innerHTML = parts.join('');
+}
+
+function refreshSearch(){
+  resultLimit = SEARCH_PAGE;
+  renderResults();
+}
+
+document.getElementById('resultList').addEventListener('click', (e) => {
+  const more = e.target.closest('#searchMore');
+  if (more){
+    resultLimit += SEARCH_PAGE;
+    renderResults();
+    return;
+  }
+  const head = e.target.closest('.symptom-head');
+  if (!head) return;
+  const card = head.closest('.symptom-item');
+  if (!card) return;
+  const body = card.querySelector('.symptom-body');
+  const it = shownSearchItems[Number(card.dataset.i)];
+  const willOpen = !card.classList.contains('open');
+  card.classList.toggle('open', willOpen);
+  if (willOpen && it && body && !body.dataset.ready){
+    body.innerHTML = causeBodyHtml(it);
+    body.dataset.ready = '1';
+  }
+});
+
+let searchTimer = 0;
+document.getElementById('searchInput').addEventListener('input', () => {
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(refreshSearch, 80);
+});
+
+function escapeHtml(str){
+  return String(str||'').replace(/[&<>"']/g, c => ESC_MAP[c]);
+}
+
+const MODEL_TAG_EN = {
+  'DC SAW 케리지': 'DC SAW Carriage',
+  'H600MR/디지털피더': 'H600MR/Digital Feeder',
+  'Hi1500SA/펜던트': 'Hi1500SA/Pendant',
+  'Hi1500SD/펜던트': 'Hi1500SD/Pendant',
+  'Hi시리즈': 'Hi Series',
+  'LIBERO 600M 통합형': 'LIBERO 600M Integrated',
+  'SAW내 캐리지': 'SAW Carriage',
+  'SUPER 시리즈 C형': 'SUPER Series C-type',
+  'SUPER 시리즈 M형': 'SUPER Series M-type',
+  'SUPER 시리즈 T형': 'SUPER Series T-type',
+  '겐트리 28폴/H600MG': 'Gantry 28-pole/H600MG',
+  '겐트리 32폴/Hi500G': 'Gantry 32-pole/Hi500G',
+  '겐트리 Hi1500SAF/피더': 'Gantry Hi1500SAF/Feeder',
+  '겐트리28폴 3헤드': 'Gantry 28-pole 3-head',
+  '송급장치': 'Wire Feeder',
+  '슬릿로봇시스템': 'Slit Robot System',
+  '협동로봇시스템': 'Cobot System',
+  '협동로봇시스템/H600MR': 'Cobot System/H600MR',
+  '협동로봇시스템/Hi-comm': 'Cobot System/Hi-comm',
+  '협동로봇시스템/Hi450P': 'Cobot System/Hi450P',
+  '협동로봇시스템/UR3로봇': 'Cobot System/UR3 Robot',
+  '협동로봇시스템/디지털피더': 'Cobot System/Digital Feeder',
+  '협동로봇시스템/펜던트': 'Cobot System/Pendant',
+};
+function translateModelTags(arr){
+  if (!arr) return [];
+  return arr.map(t => (LANG === 'en' && MODEL_TAG_EN[t]) ? MODEL_TAG_EN[t] : t);
+}
+
+/* ---------------- History search view ---------------- */
+function renderHistoryResults(){
+  const q = document.getElementById('historySearchInput').value.trim().toLowerCase();
+  let items = DATA.history || [];
+  if (q) items = items.filter(it =>
+    (it.model||'').toLowerCase().includes(q) ||
+    (it.symptom||'').toLowerCase().includes(q) ||
+    (it.repair||'').toLowerCase().includes(q) ||
+    (it.code||'').toLowerCase().includes(q)
+  );
+
+  document.getElementById('historyResultCount').textContent = q ? (items.length + '건이 검색되었습니다.') : ('전체 ' + items.length + '건 (검색어를 입력해 좁혀보세요)');
+  const listEl = document.getElementById('historyResultList');
+  listEl.innerHTML = '';
+
+  if (!q && items.length > 80){ items = items.slice(0, 80); }
+
+  if (items.length === 0){
+    listEl.innerHTML = '<div class="card empty-state">검색 결과가 없습니다.</div>';
+    return;
+  }
+
+  const showItems = items.slice(0, 200);
+  const card = document.createElement('div');
+  card.className = 'card';
+  card.style.overflowX = 'auto';
+  let rows = '';
+  showItems.forEach(it => {
+    const hs = LANG==='en' ? withFallback(it.symptom, it.symptom_en) : (it.symptom||'');
+    const hr = LANG==='en' ? withFallback(it.repair, it.repair_en) : (it.repair||'');
+    const hc = LANG==='en' ? withFallback(it.cause, it.cause_en) : (it.cause||'');
+    rows += `<tr>
+      <td class="col-model" style="white-space:nowrap;" data-title="1" data-label="접수번호">${escapeHtml(it.code)}</td>
+      <td data-label="장비명">${escapeHtml(it.model)}</td>
+      <td data-label="증상">${escapeHtml(hs) || '<span style="color:#bbb;">-</span>'}</td>
+      <td data-label="원인">${escapeHtml(hc) || '<span style="color:#bbb;">-</span>'}</td>
+      <td data-label="수리내용">${escapeHtml(hr)}</td>
+    </tr>`;
+  });
+  card.innerHTML = `<table class="cause-table"><thead><tr><th style="width:12%">접수번호</th><th style="width:16%">장비명</th><th style="width:20%">증상</th><th style="width:16%">원인</th><th style="width:36%">수리내용</th></tr></thead><tbody>${rows}</tbody></table>`;
+  listEl.appendChild(card);
+  if (items.length > 200){
+    const more = document.createElement('div');
+    more.className = 'result-count';
+    more.style.marginTop = '10px';
+    more.textContent = `검색어를 더 구체적으로 입력하면 결과가 좁혀집니다. (${items.length}건 중 200건 표시)`;
+    listEl.appendChild(more);
+  }
+}
+document.getElementById('historySearchInput').addEventListener('input', renderHistoryResults);
+
+/* ---------------- Wizard view ---------------- */
+let wiz = { step: 'model', modelId: null, groupId: null, symptomIdx: null, causeIdx: 0 };
+
+function wizReset(){
+  wiz = { step: 'model', modelId: null, groupId: null, symptomIdx: null, causeIdx: 0 };
+  renderWizard();
+}
+
+function wizSetProgress(stepNum, total, label){
+  document.getElementById('wizStepLabel').textContent = stepNum + ' / ' + total;
+  document.getElementById('wizBar').style.width = Math.round(stepNum/total*100) + '%';
+}
+
+function renderWizard(){
+  const el = document.getElementById('wizContent');
+  el.innerHTML = '';
+  const wizNote = document.getElementById('wizLangNote');
+  if (wizNote) wizNote.style.display = LANG === 'en' ? 'block' : 'none';
+
+  if (wiz.step === 'model'){
+    wizSetProgress(1, 3);
+    const groups = DATA.groups || [];
+    const groupedIds = new Set(groups.flatMap(g => g.memberIds));
+    if (wiz.groupId){
+      const group = groups.find(g => g.id === wiz.groupId);
+      const groupLabel = (LANG === 'en' && group.name_en) ? group.name_en : group.name;
+      el.innerHTML = `<div class="btn-row" style="margin-bottom:14px;"><button class="btn ghost" id="wizGroupBack">${t('backAllModels')}</button></div><div class="wiz-label">${t('step1')} · ${escapeHtml(groupLabel)}</div><div class="wiz-title">${t('whichModel')}</div>`;
+      document.getElementById('wizGroupBack').addEventListener('click', () => { wiz.groupId = null; renderWizard(); });
+      group.memberIds.forEach(mid => {
+        const m = DATA.models.find(x => x.id === mid);
+        const b = document.createElement('button');
+        b.className = 'option-btn';
+        b.textContent = (LANG === 'en' && m.name_en) ? m.name_en : m.name;
+        b.addEventListener('click', () => { wiz.modelId = m.id; wiz.step = 'symptom'; renderWizard(); });
+        el.appendChild(b);
+      });
+      return;
+    }
+    el.innerHTML = `<div class="wiz-label">${t('step1')}</div><div class="wiz-title">${t('whichModel')}</div>`;
+    groups.forEach(g => {
+      const b = document.createElement('button');
+      b.className = 'option-btn';
+      b.textContent = (LANG === 'en' && g.name_en) ? g.name_en : g.name;
+      b.addEventListener('click', () => { wiz.groupId = g.id; renderWizard(); });
+      el.appendChild(b);
+    });
+    DATA.models.filter(m => !groupedIds.has(m.id)).forEach(m => {
+      const b = document.createElement('button');
+      b.className = 'option-btn';
+      b.textContent = (LANG === 'en' && m.name_en) ? m.name_en : m.name;
+      b.addEventListener('click', () => { wiz.modelId = m.id; wiz.step = 'symptom'; renderWizard(); });
+      el.appendChild(b);
+    });
+    return;
+  }
+
+  const model = DATA.models.find(m => m.id === wiz.modelId);
+
+  if (wiz.step === 'symptom'){
+    wizSetProgress(2, 3);
+    el.innerHTML = `<div class="btn-row" style="margin-bottom:14px;"><button class="btn ghost" id="wizBack">${t('backModel')}</button></div><div class="wiz-label">Step 2 · ${escapeHtml((LANG === 'en' && model.name_en) ? model.name_en : model.name)}</div><div class="wiz-title">${t('whichSymptom')}</div>`;
+    document.getElementById('wizBack').addEventListener('click', () => { wiz.step = 'model'; renderWizard(); });
+    model.symptoms.forEach((s, i) => {
+      const b = document.createElement('button');
+      b.className = 'option-btn';
+      b.innerHTML = (s.category === '점검절차' ? `<span class="tag tag-proc" style="margin-right:6px;">${t('procTag')}</span>` : '') + escapeHtml((LANG === 'en') ? withFallback(s.symptom, s.symptom_en) : s.symptom);
+      b.addEventListener('click', () => {
+        wiz.symptomIdx = i; wiz.causeIdx = 0;
+        wiz.step = (s.category === '점검절차') ? 'proc-result' : 'cause';
+        renderWizard();
+      });
+      el.appendChild(b);
+    });
+    return;
+  }
+
+  const symptom = model.symptoms[wiz.symptomIdx];
+
+  if (wiz.step === 'cause'){
+    wizSetProgress(3, 3);
+    el.innerHTML = `<div class="btn-row" style="margin-bottom:14px;"><button class="btn ghost" id="wizBack2">${t('backSymptom')}</button></div>
+      <div class="wiz-label">Step 3 · ${escapeHtml((LANG === 'en' && symptom.symptom_en) ? symptom.symptom_en : symptom.symptom)}</div>
+      <div class="wiz-title">${t('chooseCause')}</div>
+    `;
+    document.getElementById('wizBack2').addEventListener('click', () => { wiz.step = 'symptom'; renderWizard(); });
+    symptom.causes.forEach((c, i) => {
+      const b = document.createElement('button');
+      b.className = 'cause-list-btn';
+      b.innerHTML = `<span class="num">${i+1}</span><span class="txt">${escapeHtml((LANG === 'en') ? withFallback(c.cause, c.cause_en) : c.cause)}</span>`;
+      b.addEventListener('click', () => { wiz.causeIdx = i; wiz.step = 'result-solved'; renderWizard(); });
+      el.appendChild(b);
+    });
+    const noneBtn = document.createElement('button');
+    noneBtn.className = 'cause-list-btn none-btn';
+    noneBtn.innerHTML = `<span class="txt">${t('noneCause')}</span>`;
+    noneBtn.addEventListener('click', () => { wiz.step = 'result-unsolved'; renderWizard(); });
+    el.appendChild(noneBtn);
+    return;
+  }
+
+  if (wiz.step === 'proc-result'){
+    let stepsHtml = '';
+    symptom.causes.forEach((c, i) => {
+      const cTxt = (LANG === 'en') ? withFallback(c.cause, c.cause_en) : c.cause;
+      const aTxt = (LANG === 'en') ? withFallback(c.action, c.action_en) : c.action;
+      stepsHtml += `<div class="proc-step"><div class="proc-num">${i+1}</div><div><div class="proc-title">${escapeHtml(cTxt)}</div><div class="proc-desc">${escapeHtml(aTxt)}</div></div></div>`;
+    });
+    el.innerHTML = `<div class="btn-row" style="margin-bottom:14px;"><button class="btn ghost" id="wizBackToSymptom">${t('backSymptom')}</button></div>
+      <div class="wiz-label"><span class="tag tag-proc">${t('procTag')}</span> ${escapeHtml((LANG === 'en' && symptom.symptom_en) ? symptom.symptom_en : symptom.symptom)}</div>
+      <div class="result-box solved">
+        <div class="proc-steps">${stepsHtml}</div>
+      </div>
+      <div class="btn-row">
+        <button class="btn primary" id="wizRestart">${t('restartDiag')}</button>
+      </div>
+    `;
+    document.getElementById('wizBackToSymptom').addEventListener('click', () => { wiz.step = 'symptom'; renderWizard(); });
+    document.getElementById('wizRestart').addEventListener('click', wizReset);
+    return;
+  }
+
+  if (wiz.step === 'result-solved'){
+    const cause = symptom.causes[wiz.causeIdx];
+    const causeTxt2 = (LANG === 'en' && cause.cause_en) ? cause.cause_en : cause.cause;
+    const actionTxt2 = (LANG === 'en' && cause.action_en) ? cause.action_en : cause.action;
+    el.innerHTML = `<div class="btn-row" style="margin-bottom:14px;"><button class="btn ghost" id="wizBackToCause">${t('backToCauseList')}</button></div>
+      <div class="wiz-label">${t('diagResult')}</div>
+      <div class="result-box solved">
+        <div class="rl">${t('causeConfirmed')}</div>
+        <div class="rt">${escapeHtml(causeTxt2)}</div>
+        <div class="rd"><strong>${t('checkAction')}</strong> ${escapeHtml(actionTxt2)}</div>
+        ${cause.models && cause.models.length ? `<div class="rd" style="margin-top:6px; color:var(--sub);">${t('applicableModel')} ${escapeHtml(translateModelTags(cause.models).join(', '))}</div>` : ''}
+      </div>
+      <div class="btn-row">
+        <button class="btn primary" id="wizRestart">${t('restartDiag')}</button>
+      </div>
+    `;
+    document.getElementById('wizBackToCause').addEventListener('click', () => { wiz.step = 'cause'; renderWizard(); });
+    document.getElementById('wizRestart').addEventListener('click', wizReset);
+    return;
+  }
+
+  if (wiz.step === 'result-unsolved'){
+    el.innerHTML = `<div class="btn-row" style="margin-bottom:14px;"><button class="btn ghost" id="wizBackToCause">${t('backToCauseList')}</button></div>
+      <div class="wiz-label">${t('diagResult')}</div>
+      <div class="result-box unsolved">
+        <div class="rl">${t('unsolvedTitle')}</div>
+        <div class="rd">"${escapeHtml((LANG === 'en' && symptom.symptom_en) ? symptom.symptom_en : symptom.symptom)}" ${t('unsolvedDescPrefix')}<br>${t('unsolvedDescSuffix')}</div>
+      </div>
+      <div class="btn-row">
+        <button class="btn primary" id="wizRestart2">${t('restartDiag')}</button>
+      </div>
+    `;
+    document.getElementById('wizBackToCause').addEventListener('click', () => { wiz.step = 'cause'; renderWizard(); });
+    document.getElementById('wizRestart2').addEventListener('click', wizReset);
+    return;
+  }
+}
+
+/* ---------------- Common tables ---------------- */
+function renderSimpleTable(tableId, rows, headersKo, headersEn){
+  const table = document.getElementById(tableId);
+  const headers = LANG === 'en' ? headersEn : headersKo;
+  let thead = '<thead><tr>' + headers.map(h => `<th>${h}</th>`).join('') + '</tr></thead>';
+  let tbody = '<tbody>' + rows.map(r => {
+    const sym = (LANG === 'en' && r.symptom_en) ? r.symptom_en : r.symptom;
+    const cause = (LANG === 'en' && r.cause_en) ? r.cause_en : r.cause;
+    const action = (LANG === 'en' && r.action_en) ? r.action_en : r.action;
+    return `<tr${r.isNew ? ' class="row-new"' : ''}><td data-title="1" data-label="${headers[0]}">${escapeHtml(sym)}</td><td data-label="${headers[1]}">${escapeHtml(cause)}</td><td data-label="${headers[2]}">${escapeHtml(action)}</td></tr>`;
+  }).join('') + '</tbody>';
+  table.innerHTML = thead + tbody;
+}
+
+function renderCommonTables(){
+  renderSimpleTable('machineTable', DATA.common.machineIssues, ['이상 상태','원인','대책'], ['Symptom','Cause','Remedy']);
+  renderSimpleTable('weldTable', DATA.common.weldDefects, ['이상 상태','원인','대책'], ['Symptom','Cause','Remedy']);
+}
+
+function renderDaily(){
+  const wrap = document.getElementById('dailyList');
+  wrap.innerHTML = '';
+  DATA.common.dailyCheck.forEach(sec => {
+    const card = document.createElement('div');
+    card.className = 'card daily-block';
+    const title = (LANG === 'en' && sec.title_en) ? sec.title_en : sec.title;
+    const items = sec.items.map((it, i) => (LANG === 'en' && sec.items_en && sec.items_en[i]) ? sec.items_en[i] : it);
+    card.innerHTML = `<h3>${escapeHtml(title)}</h3><ul>${items.map(i => `<li>${escapeHtml(i)}</li>`).join('')}</ul>`;
+    wrap.appendChild(card);
+  });
+}
+
+/* ---------------- Language toggle ---------------- */
+let extraViews = { common:false, daily:false, duty:false, history:false };
+
+function ensureView(name){
+  if (name === 'common' || name === 'machine' || name === 'weld') {
+    if (!extraViews.common) {
+      renderBlockDiagram();
+      renderCommonTables();
+      extraViews.common = true;
+    }
+  }
+  if (name === 'daily' && !extraViews.daily) {
+    renderDaily();
+    extraViews.daily = true;
+  }
+  if (name === 'duty' && !extraViews.duty) {
+    renderDuty();
+    renderCableTable1();
+    renderCableTable2();
+    extraViews.duty = true;
+  }
+  if (name === 'history' && !extraViews.history) {
+    renderHistoryResults();
+    extraViews.history = true;
+  }
+  if (name === 'wizard') renderWizard();
+}
+
+function applyLang(){
+  document.querySelectorAll('[data-en]').forEach(el => {
+    if (!el.dataset.ko) el.dataset.ko = el.innerHTML;
+    el.innerHTML = LANG === 'en' ? el.dataset.en : el.dataset.ko;
+  });
+  document.querySelectorAll('[data-en-placeholder]').forEach(el => {
+    if (!el.dataset.koPlaceholder) el.dataset.koPlaceholder = el.getAttribute('placeholder');
+    el.setAttribute('placeholder', LANG === 'en' ? el.dataset.enPlaceholder : el.dataset.koPlaceholder);
+  });
+  document.getElementById('langToggle').textContent = LANG === 'en' ? '\ud55c\uad6d\uc5b4' : 'EN';
+  document.documentElement.lang = LANG === 'en' ? 'en' : 'ko';
+  extraViews = { common:false, daily:false, duty:false, history:false };
+  rebuildSearchIndex();
+  renderModelChips();
+  refreshSearch();
+  const active = document.querySelector('.view.active');
+  if (active && active.id !== 'view-search') ensureView(active.id.replace('view-', ''));
+}
+document.getElementById('langToggle').addEventListener('click', () => {
+  LANG = LANG === 'en' ? 'ko' : 'en';
+  applyLang();
+});
+
+/* ---------------- Init ---------------- */
+
+
+/* ---------------- Duty cycle calculator ---------------- */
+function renderDuty(){
+  const rated = parseFloat(document.getElementById('dutyRated').value);
+  const actual = parseFloat(document.getElementById('dutyActual').value);
+  const ratedPct = parseFloat(document.getElementById('dutyRatedPct').value);
+  const box = document.getElementById('dutyResult');
+  const valEl = document.getElementById('dutyValue');
+
+  if (!rated || !actual || !ratedPct || actual <= 0){
+    valEl.textContent = '-';
+    box.className = 'duty-result';
+    return;
+  }
+  let pct = Math.pow(rated / actual, 2) * ratedPct;
+  const capped = pct >= 100;
+  valEl.textContent = (capped ? '100%↑ (' : '') + pct.toFixed(0) + '%' + (capped ? ')' : '');
+  box.className = 'duty-result ' + (pct >= 100 ? 'ok' : 'warn');
+}
+['dutyRated','dutyActual','dutyRatedPct'].forEach(id => {
+  document.getElementById(id).addEventListener('input', renderDuty);
+});
+
+
+const CABLE_TABLE_1 = {
+  lengths: [20,30,40,50,60,70,80,90,100],
+  rows: [
+    {current:100, values:[38,38,38,38,38,38,38,50,50]},
+    {current:150, values:[38,38,38,38,50,50,60,80,80]},
+    {current:200, values:[38,38,38,50,60,80,80,100,100]},
+    {current:250, values:[38,38,50,60,80,80,100,125,125]},
+    {current:300, values:[38,50,60,80,100,100,125,125,null]},
+    {current:350, values:[38,50,80,80,100,125,null,null,null]},
+    {current:400, values:[38,60,80,100,125,null,null,null,null]},
+  ]
+};
+function renderCableTable1(){
+  const table = document.getElementById('cableTable');
+  const headLabel = LANG === 'en' ? 'Length (m) \\ Current (A)' : '길이(m) \\ 전류(A)';
+  let thead = `<thead><tr><th>${headLabel}</th>` + CABLE_TABLE_1.lengths.map(l => `<th>${l}</th>`).join('') + '</tr></thead>';
+  let tbody = '<tbody>' + CABLE_TABLE_1.rows.map(r =>
+    `<tr><th>${r.current}</th>` + r.values.map(v => `<td>${v === null ? '' : v}</td>`).join('') + '</tr>'
+  ).join('') + '</tbody>';
+  table.innerHTML = thead + tbody;
+}
+
+
+const CABLE_TABLE_2 = [
+  {size:'10 이상', size_en:'10 or more', p60:101, p100:100},
+  {size:'10 - 16', p60:139, p100:135},
+  {size:'16 - 25', p60:190, p100:180},
+  {size:'25 - 36', p60:243, p100:225},
+  {size:'35 - 50', p60:316, p100:285},
+  {size:'50 - 70', p60:403, p100:355},
+  {size:'70 - 95', p60:498, p100:430},
+  {size:'95 - 120', p60:587, p100:500},
+  {size:'120 - 150', p60:689, p100:580},
+  {size:'150 - 185', p60:797, p100:665},
+];
+function renderCableTable2(){
+  const table = document.getElementById('cableTable2');
+  const h1 = LANG === 'en' ? 'Min. Cross-section (mm&sup2;)' : '최소 단면적(㎟)';
+  const h2 = LANG === 'en' ? 'Rated Output Current @ 60% Duty (A)' : '60% 사용률 정격출력전류(A)';
+  const h3 = LANG === 'en' ? 'Rated Output Current @ 100% Duty (A)' : '100% 사용률 정격출력전류(A)';
+  let thead = `<thead><tr><th>${h1}</th><th>${h2}</th><th>${h3}</th></tr></thead>`;
+  let tbody = '<tbody>' + CABLE_TABLE_2.map(r =>
+    `<tr><th>${(LANG === 'en' && r.size_en) ? r.size_en : r.size}</th><td>${r.p60}</td><td>${r.p100}</td></tr>`
+  ).join('') + '</tbody>';
+  table.innerHTML = thead + tbody;
+}
+
+
+document.addEventListener('DOMContentLoaded', async () => {
+  try {
+    const res = await fetch('/api/app-data');
+    const payload = await res.json();
+    DATA = payload.data || payload;
+    if (DATA.modelTags && typeof MODEL_TAG_EN !== 'undefined') {
+      Object.assign(MODEL_TAG_EN, DATA.modelTags);
+    }
+  } catch (e) {
+    console.error(e);
+  }
+  rebuildSearchIndex();
+  renderModelChips();
+  renderResults();
+});
+</script>
+</body>
+</html>
