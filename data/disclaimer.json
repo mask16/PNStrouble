@@ -1,0 +1,14 @@
+{
+  "ko": {
+    "title": "주의",
+    "lead": "숙련 서비스 담당자용 점검 절차입니다.",
+    "body": "본 절차는 제품 내부 점검/분해를 포함하며, 감전 및 부상 위험이 있습니다. 반드시 전원을 차단하고 잔류 전압이 방전된 것을 확인한 뒤 진행하십시오. 당사의 전문 교육을 받은 서비스 담당자 외의 분해·조작으로 발생한 고장, 손상 및 사고에 대해서는 제품 보증이 적용되지 않으며 당사는 책임을 지지 않습니다. 어려운 경우 가까운 A/S 센터로 문의해 주십시오.",
+    "ok": "확인"
+  },
+  "en": {
+    "title": "Caution",
+    "lead": "For trained service personnel only.",
+    "body": "This procedure involves opening the equipment and carries a risk of electric shock and injury. Disconnect power and confirm residual voltage is discharged before proceeding. Damage, failure or accidents resulting from disassembly or operation by anyone other than service personnel trained by us are not covered by warranty, and the company assumes no liability. If in doubt, contact your nearest A/S center.",
+    "ok": "OK"
+  }
+}

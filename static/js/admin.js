@@ -576,4 +576,39 @@ const PNSAdmin = {
     };
     await load();
   },
+
+  async disclaimer() {
+    const set = (id, v) => {
+      const el = document.querySelector(id);
+      if (el) el.value = v || "";
+    };
+    const get = (id) => (document.querySelector(id)?.value || "").trim();
+    const res = await fetch("/api/disclaimer");
+    const data = await res.json();
+    const ko = data.ko || {};
+    const en = data.en || {};
+    set("#ko_title", ko.title);
+    set("#ko_lead", ko.lead);
+    set("#ko_body", ko.body);
+    set("#ko_ok", ko.ok);
+    set("#en_title", en.title);
+    set("#en_lead", en.lead);
+    set("#en_body", en.body);
+    set("#en_ok", en.ok);
+    document.querySelector("#discForm").onsubmit = async (e) => {
+      e.preventDefault();
+      const out = await (
+        await fetch("/api/admin/disclaimer", {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            ko: { title: get("#ko_title"), lead: get("#ko_lead"), body: get("#ko_body"), ok: get("#ko_ok") },
+            en: { title: get("#en_title"), lead: get("#en_lead"), body: get("#en_body"), ok: get("#en_ok") },
+          }),
+        })
+      ).json();
+      const msg = document.querySelector("#discMsg");
+      if (msg) msg.textContent = out.ok ? "저장했습니다. 홈을 새로고침하면 반영됩니다." : out.error || "저장 실패";
+    };
+  },
 };

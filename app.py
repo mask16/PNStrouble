@@ -27,6 +27,7 @@ from flask import (
 from werkzeug.security import check_password_hash
 
 from app_data import build_app_data
+from disclaimer import load_disclaimer, save_disclaimer
 from backup_job import (
     backup_status,
     ensure_daily_backup,
@@ -166,6 +167,26 @@ def admin_backup():
 @admin_required
 def admin_audit():
     return render_template("admin_audit.html")
+
+
+@app.get("/admin/disclaimer")
+@admin_required
+def admin_disclaimer():
+    return render_template("admin_disclaimer.html")
+
+
+@app.get("/api/disclaimer")
+def api_disclaimer():
+    return jsonify({"ok": True, **load_disclaimer()})
+
+
+@app.put("/api/admin/disclaimer")
+@admin_required
+def api_disclaimer_save():
+    data = request.get_json(silent=True) or {}
+    saved = save_disclaimer(data)
+    write_audit("disclaimer", "notice", "update", current_user()["username"], None, saved)
+    return jsonify({"ok": True, **saved})
 
 
 _app_data_cache: dict[str, Any] = {"stamp": None, "data": None}

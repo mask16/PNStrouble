@@ -96,7 +96,7 @@
   nav.tabs button:hover{color:var(--ink); background:#faf7f8;}
   nav.tabs button.active{color:var(--maroon); border-bottom-color:var(--maroon); background:#fff;}
 
-  main{max-width:1080px; margin:0 auto; padding:28px 22px 72px;}
+  main{max-width:1080px; margin:0 auto; padding:28px 22px 40px;}
   .view{display:none;}
   .view.active{display:block; animation:fade .18s ease;}
   @keyframes fade{from{opacity:.55; transform:translateY(4px);} to{opacity:1; transform:none;}}
@@ -298,9 +298,46 @@
   }
 
   footer{
-    text-align:center; padding:28px 16px 36px; color:var(--sub); font-size:12px;
-    border-top:1px solid var(--line); background:rgba(255,255,255,.55);
+    text-align:center; padding:18px 16px 28px; color:var(--sub); font-size:12px;
+    border-top:1px solid var(--line); background:rgba(255,255,255,.7);
   }
+  .foot-copy{margin-top:12px;}
+  .disc-mark{
+    width:26px; height:26px; border-radius:50%; flex:none;
+    background:var(--maroon); color:#fff; font-weight:800; font-size:15px;
+    display:flex; align-items:center; justify-content:center; line-height:1;
+  }
+  .disc-foot, .disc-inline{
+    display:flex; gap:12px; align-items:flex-start; text-align:left;
+    padding:14px 16px; background:#f7e8ee; border:1px solid #e4c5d0;
+    border-radius:12px; color:var(--ink);
+  }
+  .disc-foot{max-width:1080px; margin:0 auto;}
+  .disc-inline{margin:0 0 16px;}
+  .symptom-body .disc-inline{margin:12px 0;}
+  .disc-slot{margin:0 0 18px;}
+  .disc-slot:empty{display:none;}
+  .disc-foot strong, .disc-inline strong, .disc-dialog strong{
+    display:block; font-size:13.5px; color:var(--maroon-dark);
+  }
+  .disc-foot p, .disc-inline p{
+    margin:6px 0 0; font-size:12.5px; line-height:1.65; color:#4a3a40;
+  }
+  .disc-modal{
+    position:fixed; inset:0; z-index:200; padding:20px;
+    background:rgba(28,18,22,.55);
+    display:flex; align-items:center; justify-content:center;
+  }
+  .disc-modal.is-off{display:none;}
+  .disc-dialog{
+    background:#fff; border-radius:16px; max-width:560px; width:100%;
+    padding:26px 24px 20px; box-shadow:0 18px 50px rgba(30,10,20,.28);
+    border-top:5px solid var(--maroon);
+  }
+  .disc-dialog h2{margin:0 0 10px; font-size:20px; color:var(--maroon-dark);}
+  .disc-dialog .disc-lead{font-weight:800; margin:0 0 10px; font-size:14.5px;}
+  .disc-dialog .disc-body{margin:0 0 18px; font-size:13.5px; line-height:1.7; color:#3a3336;}
+  .disc-dialog .btn{width:100%;}
 
   tr.row-new td{background:#FFF9C4 !important;}
   .cell-new{background:#FFF9C4; padding:1px 3px; border-radius:3px;}
@@ -333,6 +370,7 @@
     h1.page-title{font-size:20px;}
     .wiz-step{padding:20px 16px;}
     .duty-form{grid-template-columns:1fr;}
+    .disc-dialog{padding:20px 16px 16px;}
   }
 
   /* ---------- Responsive table -> card conversion (mobile) ---------- */
@@ -421,6 +459,7 @@
       </div>
       <div class="result-count" id="resultCount"></div>
     </div>
+    <div class="disc-slot" id="notice-search"></div>
     <div id="resultList"></div>
   </section>
 
@@ -450,6 +489,7 @@
       </div>
       <div class="result-count" id="historyResultCount"></div>
     </div>
+    <div class="disc-slot" id="notice-history"></div>
     <div id="historyResultList"></div>
   </section>
 
@@ -457,6 +497,7 @@
   <section class="view" id="view-common">
     <h1 class="page-title" data-en="Common Check Points">공통 점검 포인트</h1>
     <p class="page-desc" data-en="Common items to check first during troubleshooting, regardless of model.">기종에 관계없이 트러블 슈팅 시 가장 먼저 확인해야 할 공통 항목입니다.</p>
+    <div class="disc-slot" id="notice-common"></div>
 
     <div class="section-h" data-en="0.1 Overall Wiring and Control Block Diagram">0.1 용접기 종합결선과 제어 블록도</div>
     <div class="card img-card"><img id="imgBlock" alt="종합결선도"></div>
@@ -498,6 +539,7 @@
   <section class="view" id="view-machine">
     <h1 class="page-title" data-en="Common Machine Issues and Remedies (Any Model)">공통 기기이상과 대책 (기종 무관)</h1>
     <p class="page-desc" data-en="General issues and remedies that can occur across welding machines in general, not limited to a specific model.">특정 기종에 한정되지 않는, 용접기 전반에서 발생할 수 있는 일반적인 이상현상과 대책입니다.</p>
+    <div class="disc-slot" id="notice-machine"></div>
     <div class="card" style="overflow-x:auto;">
       <table class="simple3" id="machineTable"></table>
     </div>
@@ -507,6 +549,7 @@
   <section class="view" id="view-weld">
     <h1 class="page-title" data-en="Weld Defect Causes and Remedies">용접결함 원인과 대책</h1>
     <p class="page-desc" data-en="Causes and remedies for weld-quality defects (bead, porosity, etc.), not machine faults.">용접기 자체의 고장이 아닌, 용접 품질(비드/기공 등) 관련 결함의 원인과 대책입니다.</p>
+    <div class="disc-slot" id="notice-weld"></div>
     <div class="card" style="overflow-x:auto;">
       <table class="simple3" id="weldTable"></table>
     </div>
@@ -516,6 +559,7 @@
   <section class="view" id="view-daily">
     <h1 class="page-title" data-en="Daily Equipment Inspection">기구의 일상 점검</h1>
     <p class="page-desc" data-en="Items to inspect regularly to prevent failures.">고장 예방을 위해 정기적으로 점검해야 할 항목입니다.</p>
+    <div class="disc-slot" id="notice-daily"></div>
     <div id="dailyList"></div>
   </section>
 
@@ -583,10 +627,128 @@
 
 </main>
 
-<footer data-en="&#169; HYUNDAI POWER &amp; SYSTEM &#183; Welding Troubleshooting System">© HYUNDAI POWER &amp; SYSTEM · 용접기 트러블슈팅 대응 시스템</footer>
+<footer>
+  <div class="disc-foot" id="disclaimerFoot">
+    <span class="disc-mark" aria-hidden="true">!</span>
+    <div>
+      <strong id="discFootTitle"></strong>
+      <p id="discFootBody"></p>
+    </div>
+  </div>
+  <div class="foot-copy" data-en="&#169; HYUNDAI POWER &amp; SYSTEM &#183; Welding Troubleshooting System">© HYUNDAI POWER &amp; SYSTEM · 용접기 트러블슈팅 대응 시스템</div>
+</footer>
+
+<div id="disclaimerModal" class="disc-modal" role="dialog" aria-modal="true" aria-labelledby="discModalTitle">
+  <div class="disc-dialog">
+    <h2 id="discModalTitle"></h2>
+    <p class="disc-lead" id="discModalLead"></p>
+    <p class="disc-body" id="discModalBody"></p>
+    <button type="button" class="btn primary" id="disclaimerOk">확인</button>
+  </div>
+</div>
 
 <script>
 let LANG = 'ko';
+
+const DISCLAIMER = {
+  ko: {
+    title: '주의',
+    lead: '숙련 서비스 담당자용 점검 절차입니다.',
+    body: '본 절차는 제품 내부 점검/분해를 포함하며, 감전 및 부상 위험이 있습니다. 반드시 전원을 차단하고 잔류 전압이 방전된 것을 확인한 뒤 진행하십시오. 당사의 전문 교육을 받은 서비스 담당자 외의 분해·조작으로 발생한 고장, 손상 및 사고에 대해서는 제품 보증이 적용되지 않으며 당사는 책임을 지지 않습니다. 어려운 경우 가까운 A/S 센터로 문의해 주십시오.',
+    ok: '확인'
+  },
+  en: {
+    title: 'Caution',
+    lead: 'For trained service personnel only.',
+    body: 'This procedure involves opening the equipment and carries a risk of electric shock and injury. Disconnect power and confirm residual voltage is discharged before proceeding. Damage, failure or accidents resulting from disassembly or operation by anyone other than service personnel trained by us are not covered by warranty, and the company assumes no liability. If in doubt, contact your nearest A/S center.',
+    ok: 'OK'
+  }
+};
+const DISCLAIMER_KEY = 'pns-disclaimer-ok';
+
+function applyDisclaimer(){
+  const d = DISCLAIMER[LANG] || DISCLAIMER.ko;
+  const title = document.getElementById('discFootTitle');
+  const body = document.getElementById('discFootBody');
+  if (title) title.textContent = d.title + ' — ' + d.lead;
+  if (body) body.textContent = d.body;
+  const mt = document.getElementById('discModalTitle');
+  const ml = document.getElementById('discModalLead');
+  const mb = document.getElementById('discModalBody');
+  const ok = document.getElementById('disclaimerOk');
+  if (mt) mt.textContent = d.title;
+  if (ml) ml.textContent = d.lead;
+  if (mb) mb.textContent = d.body;
+  if (ok) ok.textContent = d.ok;
+}
+
+async function loadDisclaimer(){
+  try {
+    const res = await fetch('/api/disclaimer');
+    const payload = await res.json();
+    if (payload && payload.ko && payload.en) {
+      DISCLAIMER.ko = Object.assign({}, DISCLAIMER.ko, payload.ko);
+      DISCLAIMER.en = Object.assign({}, DISCLAIMER.en, payload.en);
+    }
+  } catch (e) {}
+  applyDisclaimer();
+}
+
+function wizCautionHtml(){
+  const d = DISCLAIMER[LANG] || DISCLAIMER.ko;
+  return `<div class="disc-inline"><span class="disc-mark" aria-hidden="true">!</span><div><strong>${escapeHtml(d.title)} — ${escapeHtml(d.lead)}</strong><p>${escapeHtml(d.body)}</p></div></div>`;
+}
+
+function textHasCheck(...vals){
+  return vals.some(v => String(v || '').includes('점검'));
+}
+
+function needsDisclaimer(it){
+  if (!it) return false;
+  if (it.category === '점검절차') return true;
+  if (textHasCheck(it.symptom, it.symptomKo, it.modelName)) return true;
+  return (it.causes || []).some(c => textHasCheck(c.cause, c.action, c.cause_en, c.action_en));
+}
+
+function symptomNeedsDisclaimer(s){
+  if (!s) return false;
+  if (s.category === '점검절차') return true;
+  if (textHasCheck(s.symptom, s.symptom_en)) return true;
+  return (s.causes || []).some(c => textHasCheck(c.cause, c.action, c.cause_en, c.action_en));
+}
+
+function fillNoticeSlot(id, show){
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.innerHTML = show ? wizCautionHtml() : '';
+}
+
+function rowsHaveCheck(rows){
+  return (rows || []).some(r => textHasCheck(r.symptom, r.cause, r.action, r.symptom_en, r.cause_en, r.action_en, r.title, r.item_ko, r.item_en));
+}
+
+function refreshCheckNotices(){
+  fillNoticeSlot('notice-common', true);
+  fillNoticeSlot('notice-daily', true);
+  fillNoticeSlot('notice-machine', rowsHaveCheck((DATA.common || {}).machineIssues));
+  fillNoticeSlot('notice-weld', rowsHaveCheck((DATA.common || {}).weldDefects));
+}
+
+function initDisclaimerModal(){
+  const modal = document.getElementById('disclaimerModal');
+  const ok = document.getElementById('disclaimerOk');
+  if (!modal || !ok) return;
+  applyDisclaimer();
+  if (sessionStorage.getItem(DISCLAIMER_KEY) === '1'){
+    modal.classList.add('is-off');
+    return;
+  }
+  modal.classList.remove('is-off');
+  ok.addEventListener('click', () => {
+    sessionStorage.setItem(DISCLAIMER_KEY, '1');
+    modal.classList.add('is-off');
+  });
+}
 
 let DATA = {models:[], groups:[], history:[], common:{machineIssues:[], weldDefects:[], dailyCheck:[]}};
 const IMAGES = {
@@ -755,6 +917,7 @@ function getFilteredSymptoms(){
 }
 
 function causeBodyHtml(it){
+  const notice = needsDisclaimer(it) ? wizCautionHtml() : '';
   const isProc = it.category === '점검절차';
   if (isProc) {
     let stepsHtml = '<div class="proc-steps">';
@@ -763,7 +926,7 @@ function causeBodyHtml(it){
       const actionTxt = (LANG === 'en') ? withFallback(c.action, c.action_en) : c.action;
       stepsHtml += `<div class="proc-step"><div class="proc-num">${i+1}</div><div><div class="proc-title">${escapeHtml(causeTxt)}</div><div class="proc-desc">${escapeHtml(actionTxt)}</div></div></div>`;
     });
-    return stepsHtml + '</div>';
+    return notice + stepsHtml + '</div>';
   }
   let rows = '';
   it.causes.forEach(c => {
@@ -771,7 +934,7 @@ function causeBodyHtml(it){
     const actionTxt = (LANG === 'en') ? withFallback(c.action, c.action_en) : c.action;
     rows += `<tr${c.isNew ? ' class="row-new"' : ''}><td data-title="1" data-label="${t('causeCol')}">${c.isNew ? '<span class="cell-new">NEW</span> ' : ''}${escapeHtml(causeTxt)}</td><td data-label="${t('actionCol')}">${escapeHtml(actionTxt)}</td><td class="col-model" data-label="${t('modelCol')}">${escapeHtml(translateModelTags(c.models).join(', '))}</td></tr>`;
   });
-  return `<table class="cause-table"><thead><tr><th style="width:34%">${t('causeCol')}</th><th style="width:44%">${t('actionCol')}</th><th style="width:22%">${t('modelCol')}</th></tr></thead><tbody>${rows}</tbody></table>`;
+  return notice + `<table class="cause-table"><thead><tr><th style="width:34%">${t('causeCol')}</th><th style="width:44%">${t('actionCol')}</th><th style="width:22%">${t('modelCol')}</th></tr></thead><tbody>${rows}</tbody></table>`;
 }
 
 function renderResults(){
@@ -784,6 +947,7 @@ function renderResults(){
   shownSearchItems = shown;
 
   if (items.length === 0){
+    fillNoticeSlot('notice-search', false);
     listEl.innerHTML = `<div class="card empty-state">${t('noResults')}</div>`;
     return;
   }
@@ -797,6 +961,7 @@ function renderResults(){
     parts.push(`<div class="card" style="padding:10px 14px; font-size:12.5px; color:var(--sub); background:#faf7f8;">${escapeHtml(noteText)}</div>`);
   }
 
+  fillNoticeSlot('notice-search', shown.some(needsDisclaimer));
   const openFirst = !!(q && shown.length && shown.length <= 12);
   shown.forEach((it, idx) => {
     const isProc = it.category === '점검절차';
@@ -904,6 +1069,7 @@ function renderHistoryResults(){
   if (!q && items.length > 80){ items = items.slice(0, 80); }
 
   if (items.length === 0){
+    fillNoticeSlot('notice-history', false);
     listEl.innerHTML = '<div class="card empty-state">검색 결과가 없습니다.</div>';
     return;
   }
@@ -926,6 +1092,8 @@ function renderHistoryResults(){
     </tr>`;
   });
   card.innerHTML = `<table class="cause-table"><thead><tr><th style="width:12%">접수번호</th><th style="width:16%">장비명</th><th style="width:20%">증상</th><th style="width:16%">원인</th><th style="width:36%">수리내용</th></tr></thead><tbody>${rows}</tbody></table>`;
+  const histHasCheck = showItems.some(it => textHasCheck(it.symptom, it.symptom_en, it.repair, it.repair_en, it.cause, it.cause_en, it.model));
+  fillNoticeSlot('notice-history', histHasCheck);
   listEl.appendChild(card);
   if (items.length > 200){
     const more = document.createElement('div');
@@ -963,7 +1131,7 @@ function renderWizard(){
     if (wiz.groupId){
       const group = groups.find(g => g.id === wiz.groupId);
       const groupLabel = (LANG === 'en' && group.name_en) ? group.name_en : group.name;
-      el.innerHTML = `<div class="btn-row" style="margin-bottom:14px;"><button class="btn ghost" id="wizGroupBack">${t('backAllModels')}</button></div><div class="wiz-label">${t('step1')} · ${escapeHtml(groupLabel)}</div><div class="wiz-title">${t('whichModel')}</div>`;
+      el.innerHTML = wizCautionHtml() + `<div class="btn-row" style="margin-bottom:14px;"><button class="btn ghost" id="wizGroupBack">${t('backAllModels')}</button></div><div class="wiz-label">${t('step1')} · ${escapeHtml(groupLabel)}</div><div class="wiz-title">${t('whichModel')}</div>`;
       document.getElementById('wizGroupBack').addEventListener('click', () => { wiz.groupId = null; renderWizard(); });
       group.memberIds.forEach(mid => {
         const m = DATA.models.find(x => x.id === mid);
@@ -975,7 +1143,7 @@ function renderWizard(){
       });
       return;
     }
-    el.innerHTML = `<div class="wiz-label">${t('step1')}</div><div class="wiz-title">${t('whichModel')}</div>`;
+    el.innerHTML = wizCautionHtml() + `<div class="wiz-label">${t('step1')}</div><div class="wiz-title">${t('whichModel')}</div>`;
     groups.forEach(g => {
       const b = document.createElement('button');
       b.className = 'option-btn';
@@ -997,7 +1165,8 @@ function renderWizard(){
 
   if (wiz.step === 'symptom'){
     wizSetProgress(2, 3);
-    el.innerHTML = `<div class="btn-row" style="margin-bottom:14px;"><button class="btn ghost" id="wizBack">${t('backModel')}</button></div><div class="wiz-label">Step 2 · ${escapeHtml((LANG === 'en' && model.name_en) ? model.name_en : model.name)}</div><div class="wiz-title">${t('whichSymptom')}</div>`;
+    const anyCheck = (model.symptoms || []).some(symptomNeedsDisclaimer);
+    el.innerHTML = (anyCheck ? wizCautionHtml() : '') + `<div class="btn-row" style="margin-bottom:14px;"><button class="btn ghost" id="wizBack">${t('backModel')}</button></div><div class="wiz-label">Step 2 · ${escapeHtml((LANG === 'en' && model.name_en) ? model.name_en : model.name)}</div><div class="wiz-title">${t('whichSymptom')}</div>`;
     document.getElementById('wizBack').addEventListener('click', () => { wiz.step = 'model'; renderWizard(); });
     model.symptoms.forEach((s, i) => {
       const b = document.createElement('button');
@@ -1017,7 +1186,7 @@ function renderWizard(){
 
   if (wiz.step === 'cause'){
     wizSetProgress(3, 3);
-    el.innerHTML = `<div class="btn-row" style="margin-bottom:14px;"><button class="btn ghost" id="wizBack2">${t('backSymptom')}</button></div>
+    el.innerHTML = (symptomNeedsDisclaimer(symptom) ? wizCautionHtml() : '') + `<div class="btn-row" style="margin-bottom:14px;"><button class="btn ghost" id="wizBack2">${t('backSymptom')}</button></div>
       <div class="wiz-label">Step 3 · ${escapeHtml((LANG === 'en' && symptom.symptom_en) ? symptom.symptom_en : symptom.symptom)}</div>
       <div class="wiz-title">${t('chooseCause')}</div>
     `;
@@ -1044,7 +1213,7 @@ function renderWizard(){
       const aTxt = (LANG === 'en') ? withFallback(c.action, c.action_en) : c.action;
       stepsHtml += `<div class="proc-step"><div class="proc-num">${i+1}</div><div><div class="proc-title">${escapeHtml(cTxt)}</div><div class="proc-desc">${escapeHtml(aTxt)}</div></div></div>`;
     });
-    el.innerHTML = `<div class="btn-row" style="margin-bottom:14px;"><button class="btn ghost" id="wizBackToSymptom">${t('backSymptom')}</button></div>
+    el.innerHTML = (symptomNeedsDisclaimer(symptom) ? wizCautionHtml() : '') + `<div class="btn-row" style="margin-bottom:14px;"><button class="btn ghost" id="wizBackToSymptom">${t('backSymptom')}</button></div>
       <div class="wiz-label"><span class="tag tag-proc">${t('procTag')}</span> ${escapeHtml((LANG === 'en' && symptom.symptom_en) ? symptom.symptom_en : symptom.symptom)}</div>
       <div class="result-box solved">
         <div class="proc-steps">${stepsHtml}</div>
@@ -1062,7 +1231,7 @@ function renderWizard(){
     const cause = symptom.causes[wiz.causeIdx];
     const causeTxt2 = (LANG === 'en' && cause.cause_en) ? cause.cause_en : cause.cause;
     const actionTxt2 = (LANG === 'en' && cause.action_en) ? cause.action_en : cause.action;
-    el.innerHTML = `<div class="btn-row" style="margin-bottom:14px;"><button class="btn ghost" id="wizBackToCause">${t('backToCauseList')}</button></div>
+    el.innerHTML = (symptomNeedsDisclaimer(symptom) ? wizCautionHtml() : '') + `<div class="btn-row" style="margin-bottom:14px;"><button class="btn ghost" id="wizBackToCause">${t('backToCauseList')}</button></div>
       <div class="wiz-label">${t('diagResult')}</div>
       <div class="result-box solved">
         <div class="rl">${t('causeConfirmed')}</div>
@@ -1080,7 +1249,7 @@ function renderWizard(){
   }
 
   if (wiz.step === 'result-unsolved'){
-    el.innerHTML = `<div class="btn-row" style="margin-bottom:14px;"><button class="btn ghost" id="wizBackToCause">${t('backToCauseList')}</button></div>
+    el.innerHTML = (symptomNeedsDisclaimer(symptom) ? wizCautionHtml() : '') + `<div class="btn-row" style="margin-bottom:14px;"><button class="btn ghost" id="wizBackToCause">${t('backToCauseList')}</button></div>
       <div class="wiz-label">${t('diagResult')}</div>
       <div class="result-box unsolved">
         <div class="rl">${t('unsolvedTitle')}</div>
@@ -1154,6 +1323,7 @@ function ensureView(name){
     extraViews.history = true;
   }
   if (name === 'wizard') renderWizard();
+  refreshCheckNotices();
 }
 
 function applyLang(){
@@ -1167,12 +1337,14 @@ function applyLang(){
   });
   document.getElementById('langToggle').textContent = LANG === 'en' ? '\ud55c\uad6d\uc5b4' : 'EN';
   document.documentElement.lang = LANG === 'en' ? 'en' : 'ko';
+  applyDisclaimer();
   extraViews = { common:false, daily:false, duty:false, history:false };
   rebuildSearchIndex();
   renderModelChips();
   refreshSearch();
   const active = document.querySelector('.view.active');
   if (active && active.id !== 'view-search') ensureView(active.id.replace('view-', ''));
+  else refreshCheckNotices();
 }
 document.getElementById('langToggle').addEventListener('click', () => {
   LANG = LANG === 'en' ? 'ko' : 'en';
@@ -1254,6 +1426,8 @@ function renderCableTable2(){
 
 
 document.addEventListener('DOMContentLoaded', async () => {
+  await loadDisclaimer();
+  initDisclaimerModal();
   try {
     const res = await fetch('/api/app-data');
     const payload = await res.json();
@@ -1267,6 +1441,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   rebuildSearchIndex();
   renderModelChips();
   renderResults();
+  refreshCheckNotices();
 });
 </script>
 </body>
