@@ -467,6 +467,7 @@
   <section class="view" id="view-wizard">
     <h1 class="page-title" data-en="Step-by-Step Diagnosis">단계별 진단</h1>
     <p class="page-desc" data-en="Diagnose step by step: Model &#8594; Symptom &#8594; Cause.">기종 → 증상 → 원인 순서로 하나씩 확인하며 진단합니다.</p>
+    <div class="disc-slot" id="notice-wizard"></div>
     <div class="wizard-shell">
       <div id="wizLangNote" style="display:none; padding:0 0 10px; font-size:12.5px; color:var(--sub);">Model-specific content is currently available in Korean only. English translation is in progress.</div>
       <div class="wizard-progress">
@@ -499,13 +500,10 @@
     <p class="page-desc" data-en="Common items to check first during troubleshooting, regardless of model.">기종에 관계없이 트러블 슈팅 시 가장 먼저 확인해야 할 공통 항목입니다.</p>
     <div class="disc-slot" id="notice-common"></div>
 
-    <div class="section-h" data-en="0.1 Overall Wiring and Control Block Diagram">0.1 용접기 종합결선과 제어 블록도</div>
-    <div class="card img-card"><img id="imgBlock" alt="종합결선도"></div>
-
-    <div class="section-h" data-en="0.2 Wiring and Connection Check Points">0.2 배선, 접속 체크 포인트</div>
+    <div class="section-h" data-en="0.1 Wiring and Connection Check Points">0.1 배선, 접속 체크 포인트</div>
     <div class="card img-card">
-      <img id="imgPcb" alt="PCB1 (Hi400i 메인 제어보드) 커넥터 위치">
-      <div class="img-caption" data-en="Example PCB1 connector locations (excerpt from Hi400i service manual — connector numbers (J/CN) vary by model)">PCB1 커넥터 위치 예시 (Hi400i 서비스매뉴얼 발췌 — 커넥터 번호(J/CN)는 기종별로 다릅니다)</div>
+      <img id="imgPcb" alt="메인 제어보드 커넥터 위치">
+      <div class="img-caption" data-en="Main control board connector locations (connector numbers (J/CN) vary by model)">메인 제어보드 커넥터 위치 (커넥터 번호(J/CN)는 기종별로 다릅니다)</div>
     </div>
     <div class="card" style="padding:16px 18px; margin-top:12px;">
       <strong style="font-size:13.8px;" data-en="Wiring check">결선 확인</strong>
@@ -517,12 +515,12 @@
       </ul>
     </div>
 
-    <div class="section-h" data-en="0.3 How to Read Errors">0.3 에러 보는법</div>
+    <div class="section-h" data-en="0.2 How to Read Errors">0.2 에러 보는법</div>
     <div class="card img-card"><img id="imgPanel" alt="에러 로그 표시 화면 예시" style="max-width:420px;"></div>
     <div class="img-caption" data-en="Example error log display screen (based on Hi400i HMI — screen layout varies by model)">에러 로그(Error Log) 표시 화면 예시 (Hi400i HMI 기준 — 화면 구성은 기종별로 다릅니다)</div>
     <p class="page-desc" style="margin-top:10px;" data-en="After checking the error code (Err****) on the panel screen, find the model and symptom in [Symptom Search] or [Step-by-Step Diagnosis] to see the cause and remedy.">패널 화면에서 에러 코드(Err****)를 확인한 뒤, [증상 검색] 또는 [단계별 진단]에서 해당 기종·증상을 찾아 원인과 조치를 확인합니다.</p>
 
-    <div class="section-h" data-en="0.4 Common Response Procedure">0.4 공통 대응 절차</div>
+    <div class="section-h" data-en="0.3 Common Response Procedure">0.3 공통 대응 절차</div>
     <div class="card" style="padding:16px 18px;">
       <ol style="margin:0; padding-left:18px; font-size:13.8px;">
         <li style="margin-bottom:6px;" data-en="Identify the symptom (abnormal condition).">증상(이상현상)을 확인한다.</li>
@@ -699,39 +697,27 @@ function wizCautionHtml(){
   return `<div class="disc-inline"><span class="disc-mark" aria-hidden="true">!</span><div><strong>${escapeHtml(d.title)} — ${escapeHtml(d.lead)}</strong><p>${escapeHtml(d.body)}</p></div></div>`;
 }
 
-function textHasCheck(...vals){
-  return vals.some(v => String(v || '').includes('점검'));
-}
-
-function needsDisclaimer(it){
-  if (!it) return false;
-  if (it.category === '점검절차') return true;
-  if (textHasCheck(it.symptom, it.symptomKo, it.modelName)) return true;
-  return (it.causes || []).some(c => textHasCheck(c.cause, c.action, c.cause_en, c.action_en));
-}
-
-function symptomNeedsDisclaimer(s){
-  if (!s) return false;
-  if (s.category === '점검절차') return true;
-  if (textHasCheck(s.symptom, s.symptom_en)) return true;
-  return (s.causes || []).some(c => textHasCheck(c.cause, c.action, c.cause_en, c.action_en));
-}
-
 function fillNoticeSlot(id, show){
   const el = document.getElementById(id);
   if (!el) return;
   el.innerHTML = show ? wizCautionHtml() : '';
 }
 
-function rowsHaveCheck(rows){
-  return (rows || []).some(r => textHasCheck(r.symptom, r.cause, r.action, r.symptom_en, r.cause_en, r.action_en, r.title, r.item_ko, r.item_en));
+function syncDisclaimerVisibility(){
+  const dutyOn = document.getElementById('view-duty') && document.getElementById('view-duty').classList.contains('active');
+  const foot = document.getElementById('disclaimerFoot');
+  if (foot) foot.style.display = dutyOn ? 'none' : '';
 }
 
 function refreshCheckNotices(){
+  fillNoticeSlot('notice-search', true);
+  fillNoticeSlot('notice-wizard', true);
   fillNoticeSlot('notice-common', true);
   fillNoticeSlot('notice-daily', true);
-  fillNoticeSlot('notice-machine', rowsHaveCheck((DATA.common || {}).machineIssues));
-  fillNoticeSlot('notice-weld', rowsHaveCheck((DATA.common || {}).weldDefects));
+  fillNoticeSlot('notice-machine', true);
+  fillNoticeSlot('notice-weld', true);
+  fillNoticeSlot('notice-history', true);
+  syncDisclaimerVisibility();
 }
 
 function initDisclaimerModal(){
@@ -752,10 +738,8 @@ function initDisclaimerModal(){
 
 let DATA = {models:[], groups:[], history:[], common:{machineIssues:[], weldDefects:[], dailyCheck:[]}};
 const IMAGES = {
-  block: "/static/img/block.png",
-  block_en: "/static/img/block_en.png",
-  pcb: "/static/img/pcb.jpg",
-  pcb_en: "/static/img/pcb_en.png",
+  pcb: "/static/img/pcb.jpg?v=20261023",
+  pcb_en: "/static/img/pcb_en.jpg?v=20261023",
   panel: "/static/img/panel.jpg",
   panel_en: "/static/img/panel_en.png"
 };
@@ -767,9 +751,10 @@ function withFallback(ko, en){
 }
 
 function renderBlockDiagram(){
-  document.getElementById('imgBlock').src = (LANG === 'en' && IMAGES.block_en) ? IMAGES.block_en : IMAGES.block;
-  document.getElementById('imgPcb').src = (LANG === 'en' && IMAGES.pcb_en) ? IMAGES.pcb_en : IMAGES.pcb;
-  document.getElementById('imgPanel').src = (LANG === 'en' && IMAGES.panel_en) ? IMAGES.panel_en : IMAGES.panel;
+  const pcb = document.getElementById('imgPcb');
+  const panel = document.getElementById('imgPanel');
+  if (pcb) pcb.src = (LANG === 'en' && IMAGES.pcb_en) ? IMAGES.pcb_en : IMAGES.pcb;
+  if (panel) panel.src = (LANG === 'en' && IMAGES.panel_en) ? IMAGES.panel_en : IMAGES.panel;
 }
 
 
@@ -917,7 +902,6 @@ function getFilteredSymptoms(){
 }
 
 function causeBodyHtml(it){
-  const notice = needsDisclaimer(it) ? wizCautionHtml() : '';
   const isProc = it.category === '점검절차';
   if (isProc) {
     let stepsHtml = '<div class="proc-steps">';
@@ -926,7 +910,7 @@ function causeBodyHtml(it){
       const actionTxt = (LANG === 'en') ? withFallback(c.action, c.action_en) : c.action;
       stepsHtml += `<div class="proc-step"><div class="proc-num">${i+1}</div><div><div class="proc-title">${escapeHtml(causeTxt)}</div><div class="proc-desc">${escapeHtml(actionTxt)}</div></div></div>`;
     });
-    return notice + stepsHtml + '</div>';
+    return stepsHtml + '</div>';
   }
   let rows = '';
   it.causes.forEach(c => {
@@ -934,7 +918,7 @@ function causeBodyHtml(it){
     const actionTxt = (LANG === 'en') ? withFallback(c.action, c.action_en) : c.action;
     rows += `<tr${c.isNew ? ' class="row-new"' : ''}><td data-title="1" data-label="${t('causeCol')}">${c.isNew ? '<span class="cell-new">NEW</span> ' : ''}${escapeHtml(causeTxt)}</td><td data-label="${t('actionCol')}">${escapeHtml(actionTxt)}</td><td class="col-model" data-label="${t('modelCol')}">${escapeHtml(translateModelTags(c.models).join(', '))}</td></tr>`;
   });
-  return notice + `<table class="cause-table"><thead><tr><th style="width:34%">${t('causeCol')}</th><th style="width:44%">${t('actionCol')}</th><th style="width:22%">${t('modelCol')}</th></tr></thead><tbody>${rows}</tbody></table>`;
+  return `<table class="cause-table"><thead><tr><th style="width:34%">${t('causeCol')}</th><th style="width:44%">${t('actionCol')}</th><th style="width:22%">${t('modelCol')}</th></tr></thead><tbody>${rows}</tbody></table>`;
 }
 
 function renderResults(){
@@ -947,7 +931,6 @@ function renderResults(){
   shownSearchItems = shown;
 
   if (items.length === 0){
-    fillNoticeSlot('notice-search', false);
     listEl.innerHTML = `<div class="card empty-state">${t('noResults')}</div>`;
     return;
   }
@@ -961,7 +944,6 @@ function renderResults(){
     parts.push(`<div class="card" style="padding:10px 14px; font-size:12.5px; color:var(--sub); background:#faf7f8;">${escapeHtml(noteText)}</div>`);
   }
 
-  fillNoticeSlot('notice-search', shown.some(needsDisclaimer));
   const openFirst = !!(q && shown.length && shown.length <= 12);
   shown.forEach((it, idx) => {
     const isProc = it.category === '점검절차';
@@ -1069,7 +1051,6 @@ function renderHistoryResults(){
   if (!q && items.length > 80){ items = items.slice(0, 80); }
 
   if (items.length === 0){
-    fillNoticeSlot('notice-history', false);
     listEl.innerHTML = '<div class="card empty-state">검색 결과가 없습니다.</div>';
     return;
   }
@@ -1092,8 +1073,6 @@ function renderHistoryResults(){
     </tr>`;
   });
   card.innerHTML = `<table class="cause-table"><thead><tr><th style="width:12%">접수번호</th><th style="width:16%">장비명</th><th style="width:20%">증상</th><th style="width:16%">원인</th><th style="width:36%">수리내용</th></tr></thead><tbody>${rows}</tbody></table>`;
-  const histHasCheck = showItems.some(it => textHasCheck(it.symptom, it.symptom_en, it.repair, it.repair_en, it.cause, it.cause_en, it.model));
-  fillNoticeSlot('notice-history', histHasCheck);
   listEl.appendChild(card);
   if (items.length > 200){
     const more = document.createElement('div');
@@ -1131,7 +1110,7 @@ function renderWizard(){
     if (wiz.groupId){
       const group = groups.find(g => g.id === wiz.groupId);
       const groupLabel = (LANG === 'en' && group.name_en) ? group.name_en : group.name;
-      el.innerHTML = wizCautionHtml() + `<div class="btn-row" style="margin-bottom:14px;"><button class="btn ghost" id="wizGroupBack">${t('backAllModels')}</button></div><div class="wiz-label">${t('step1')} · ${escapeHtml(groupLabel)}</div><div class="wiz-title">${t('whichModel')}</div>`;
+      el.innerHTML = `<div class="btn-row" style="margin-bottom:14px;"><button class="btn ghost" id="wizGroupBack">${t('backAllModels')}</button></div><div class="wiz-label">${t('step1')} · ${escapeHtml(groupLabel)}</div><div class="wiz-title">${t('whichModel')}</div>`;
       document.getElementById('wizGroupBack').addEventListener('click', () => { wiz.groupId = null; renderWizard(); });
       group.memberIds.forEach(mid => {
         const m = DATA.models.find(x => x.id === mid);
@@ -1143,7 +1122,7 @@ function renderWizard(){
       });
       return;
     }
-    el.innerHTML = wizCautionHtml() + `<div class="wiz-label">${t('step1')}</div><div class="wiz-title">${t('whichModel')}</div>`;
+    el.innerHTML = `<div class="wiz-label">${t('step1')}</div><div class="wiz-title">${t('whichModel')}</div>`;
     groups.forEach(g => {
       const b = document.createElement('button');
       b.className = 'option-btn';
@@ -1165,8 +1144,7 @@ function renderWizard(){
 
   if (wiz.step === 'symptom'){
     wizSetProgress(2, 3);
-    const anyCheck = (model.symptoms || []).some(symptomNeedsDisclaimer);
-    el.innerHTML = (anyCheck ? wizCautionHtml() : '') + `<div class="btn-row" style="margin-bottom:14px;"><button class="btn ghost" id="wizBack">${t('backModel')}</button></div><div class="wiz-label">Step 2 · ${escapeHtml((LANG === 'en' && model.name_en) ? model.name_en : model.name)}</div><div class="wiz-title">${t('whichSymptom')}</div>`;
+    el.innerHTML = `<div class="btn-row" style="margin-bottom:14px;"><button class="btn ghost" id="wizBack">${t('backModel')}</button></div><div class="wiz-label">Step 2 · ${escapeHtml((LANG === 'en' && model.name_en) ? model.name_en : model.name)}</div><div class="wiz-title">${t('whichSymptom')}</div>`;
     document.getElementById('wizBack').addEventListener('click', () => { wiz.step = 'model'; renderWizard(); });
     model.symptoms.forEach((s, i) => {
       const b = document.createElement('button');
@@ -1186,7 +1164,7 @@ function renderWizard(){
 
   if (wiz.step === 'cause'){
     wizSetProgress(3, 3);
-    el.innerHTML = (symptomNeedsDisclaimer(symptom) ? wizCautionHtml() : '') + `<div class="btn-row" style="margin-bottom:14px;"><button class="btn ghost" id="wizBack2">${t('backSymptom')}</button></div>
+    el.innerHTML = `<div class="btn-row" style="margin-bottom:14px;"><button class="btn ghost" id="wizBack2">${t('backSymptom')}</button></div>
       <div class="wiz-label">Step 3 · ${escapeHtml((LANG === 'en' && symptom.symptom_en) ? symptom.symptom_en : symptom.symptom)}</div>
       <div class="wiz-title">${t('chooseCause')}</div>
     `;
@@ -1213,7 +1191,7 @@ function renderWizard(){
       const aTxt = (LANG === 'en') ? withFallback(c.action, c.action_en) : c.action;
       stepsHtml += `<div class="proc-step"><div class="proc-num">${i+1}</div><div><div class="proc-title">${escapeHtml(cTxt)}</div><div class="proc-desc">${escapeHtml(aTxt)}</div></div></div>`;
     });
-    el.innerHTML = (symptomNeedsDisclaimer(symptom) ? wizCautionHtml() : '') + `<div class="btn-row" style="margin-bottom:14px;"><button class="btn ghost" id="wizBackToSymptom">${t('backSymptom')}</button></div>
+    el.innerHTML = `<div class="btn-row" style="margin-bottom:14px;"><button class="btn ghost" id="wizBackToSymptom">${t('backSymptom')}</button></div>
       <div class="wiz-label"><span class="tag tag-proc">${t('procTag')}</span> ${escapeHtml((LANG === 'en' && symptom.symptom_en) ? symptom.symptom_en : symptom.symptom)}</div>
       <div class="result-box solved">
         <div class="proc-steps">${stepsHtml}</div>
@@ -1231,7 +1209,7 @@ function renderWizard(){
     const cause = symptom.causes[wiz.causeIdx];
     const causeTxt2 = (LANG === 'en' && cause.cause_en) ? cause.cause_en : cause.cause;
     const actionTxt2 = (LANG === 'en' && cause.action_en) ? cause.action_en : cause.action;
-    el.innerHTML = (symptomNeedsDisclaimer(symptom) ? wizCautionHtml() : '') + `<div class="btn-row" style="margin-bottom:14px;"><button class="btn ghost" id="wizBackToCause">${t('backToCauseList')}</button></div>
+    el.innerHTML = `<div class="btn-row" style="margin-bottom:14px;"><button class="btn ghost" id="wizBackToCause">${t('backToCauseList')}</button></div>
       <div class="wiz-label">${t('diagResult')}</div>
       <div class="result-box solved">
         <div class="rl">${t('causeConfirmed')}</div>
@@ -1249,7 +1227,7 @@ function renderWizard(){
   }
 
   if (wiz.step === 'result-unsolved'){
-    el.innerHTML = (symptomNeedsDisclaimer(symptom) ? wizCautionHtml() : '') + `<div class="btn-row" style="margin-bottom:14px;"><button class="btn ghost" id="wizBackToCause">${t('backToCauseList')}</button></div>
+    el.innerHTML = `<div class="btn-row" style="margin-bottom:14px;"><button class="btn ghost" id="wizBackToCause">${t('backToCauseList')}</button></div>
       <div class="wiz-label">${t('diagResult')}</div>
       <div class="result-box unsolved">
         <div class="rl">${t('unsolvedTitle')}</div>
