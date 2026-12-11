@@ -166,6 +166,20 @@ def init_schema() -> None:
             uploaded_at TEXT NOT NULL,
             uploaded_by TEXT
         );
+
+        CREATE TABLE IF NOT EXISTS usage_logs (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            created_at TEXT NOT NULL,
+            event_type TEXT NOT NULL,
+            menu_id TEXT NOT NULL DEFAULT '',
+            query TEXT NOT NULL DEFAULT '',
+            session_id TEXT NOT NULL DEFAULT '',
+            ip TEXT NOT NULL DEFAULT '',
+            lang TEXT NOT NULL DEFAULT ''
+        );
+        CREATE INDEX IF NOT EXISTS idx_usage_at ON usage_logs(created_at);
+        CREATE INDEX IF NOT EXISTS idx_usage_type ON usage_logs(event_type);
+        CREATE INDEX IF NOT EXISTS idx_usage_menu ON usage_logs(menu_id);
         """
     )
     conn.execute(

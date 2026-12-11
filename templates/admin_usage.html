@@ -1,0 +1,25 @@
+{% extends "admin_base.html" %}
+{% block title %}이용 현황{% endblock %}
+{% block content %}
+<section class="mon-panel">
+  <div class="mon-bar">
+    <h1>이용 현황</h1>
+    <span class="mon-badge">홈 접속 · 메뉴 · 검색</span>
+  </div>
+  <div class="mon-body">
+    <p class="file-meta">홈페이지 방문자의 접속과 메뉴·검색 이용만 기록합니다. 기존 트러블 데이터는 건드리지 않습니다. 로그는 180일 보관입니다.</p>
+    <div class="sheet-bar" id="usageTabs">
+      <a class="btn {% if kind=='overview' %}on{% endif %}" href="{{ url_for('admin_usage', kind='overview') }}">접속 현황</a>
+      <a class="btn {% if kind=='visits' %}on{% endif %}" href="{{ url_for('admin_usage', kind='visits') }}">접속 로그</a>
+      <a class="btn {% if kind=='menus' %}on{% endif %}" href="{{ url_for('admin_usage', kind='menus') }}">메뉴 이용</a>
+      <a class="btn {% if kind=='searches' %}on{% endif %}" href="{{ url_for('admin_usage', kind='searches') }}">검색어 로그</a>
+      <a class="btn {% if kind=='popular' %}on{% endif %}" href="{{ url_for('admin_usage', kind='popular') }}">인기 통계</a>
+    </div>
+    <div id="usageBody"><p class="file-meta">불러오는 중...</p></div>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="/static/js/admin.js?v=20261211u"></script>
+<script>PNSAdmin.usage("{{ kind }}");</script>
+{% endblock %}

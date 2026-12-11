@@ -29,6 +29,7 @@ from werkzeug.security import check_password_hash
 from app_data import build_app_data
 from disclaimer import load_disclaimer, save_disclaimer
 from page_settings import load_page_settings, save_page_settings
+from usage import log_event, menu_stats, overview as usage_overview, popular, search_logs, visit_logs
 from backup_job import (
     backup_status,
     ensure_daily_backup,
@@ -176,6 +177,15 @@ def admin_disclaimer():
     return render_template("admin_disclaimer.html")
 
 
+@app.get("/admin/usage")
+@app.get("/admin/usage/<kind>")
+@admin_required
+def admin_usage(kind: str = "overview"):
+    if kind not in ("overview", "visits", "menus", "searches", "popular"):
+        kind = "overview"
+    return render_template("admin_usage.html", kind=kind)
+
+
 @app.get("/api/disclaimer")
 def api_disclaimer():
     return jsonify({"ok": True, **load_disclaimer()})
@@ -193,6 +203,43 @@ def api_disclaimer_save():
 @app.get("/api/page-settings")
 def api_page_settings():
     return jsonify({"ok": True, **load_page_settings()})
+
+
+@app.post("/api/usage")
+def api_usage_log():
+    data = request.get_json(silent=True) or {}
+    forwarded = (request.headers.get("X-Forwarded-For") or "").split(",")[0].strip()
+    ip = forwarded or (request.remote_addr or "")
+    return jsonify(
+        log_event(
+            str(data.get("event_type") or ""),
+            menu_id=str(data.get("menu_id") or ""),
+            query=str(data.get("query") or ""),
+            session_id=str(data.get("session_id") or ""),
+            ip=ip,
+            lang=str(data.get("lang") or ""),
+        )
+    )
+
+
+@app.get("/api/admin/usage/<kind>")
+@admin_required
+def api_admin_usage(kind: str):
+    try:
+        days = int(request.args.get("days") or 30)
+    except (TypeError, ValueError):
+        days = 30
+    if kind == "overview":
+        return jsonify(usage_overview())
+    if kind == "visits":
+        return jsonify(visit_logs())
+    if kind == "menus":
+        return jsonify(menu_stats(days))
+    if kind == "searches":
+        return jsonify(search_logs())
+    if kind == "popular":
+        return jsonify(popular(days))
+    return jsonify({"ok": False, "error": "알 수 없는 구분입니다."}), 404
 
 
 @app.put("/api/admin/page-settings")

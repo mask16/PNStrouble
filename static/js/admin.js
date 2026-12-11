@@ -631,4 +631,123 @@ const PNSAdmin = {
       if (msg) msg.textContent = out.ok ? "저장했습니다. 홈을 새로고침하면 반영됩니다." : out.error || "저장 실패";
     };
   },
+
+  async usage(kind) {
+    const box = document.querySelector("#usageBody");
+    if (!box) return;
+    const esc = (s) =>
+      String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    const res = await fetch(`/api/admin/usage/${encodeURIComponent(kind || "overview")}`);
+    const data = await res.json();
+    if (!data.ok) {
+      box.innerHTML = `<p class="file-meta">${esc(data.error || "불러오지 못했습니다.")}</p>`;
+      return;
+    }
+    if (kind === "overview") {
+      box.innerHTML = `
+        <div class="mon-grid">
+          <div class="mon-card"><small>오늘 접속</small><strong>${data.visits_today || 0}</strong></div>
+          <div class="mon-card"><small>오늘 고유 세션</small><strong>${data.sessions_today || 0}</strong></div>
+          <div class="mon-card"><small>오늘 검색</small><strong>${data.searches_today || 0}</strong></div>
+        </div>
+        <p class="file-meta">오늘 가장 많이 본 메뉴: <strong>${esc(data.top_menu || "-")}</strong> (${data.top_menu_count || 0}회)</p>
+        <h2>최근 이용</h2>
+        <div class="table-wrap"><table class="mon-table">
+          <thead><tr><th>시각</th><th>구분</th><th>메뉴</th><th>검색어</th><th>세션</th><th>IP</th></tr></thead>
+          <tbody>${
+            (data.recent || []).length
+              ? data.recent
+                  .map(
+                    (r) => `<tr>
+              <td>${esc(r.created_at)}</td>
+              <td>${esc(r.event_type)}</td>
+              <td>${esc(r.menu_label || r.menu_id || "-")}</td>
+              <td>${esc(r.query || "—")}</td>
+              <td>${esc((r.session_id || "").slice(0, 8) || "—")}</td>
+              <td>${esc(r.ip || "—")}</td>
+            </tr>`
+                  )
+                  .join("")
+              : `<tr><td colspan="6">아직 기록이 없습니다. 홈을 방문하면 쌓입니다.</td></tr>`
+          }</tbody>
+        </table></div>`;
+      return;
+    }
+    if (kind === "visits") {
+      box.innerHTML = `<h2>접속·메뉴 로그</h2>
+        <div class="table-wrap"><table class="mon-table">
+          <thead><tr><th>시각</th><th>구분</th><th>메뉴</th><th>세션</th><th>IP</th><th>언어</th></tr></thead>
+          <tbody>${
+            (data.items || []).length
+              ? data.items
+                  .map(
+                    (r) => `<tr>
+              <td>${esc(r.created_at)}</td>
+              <td>${esc(r.event_type)}</td>
+              <td>${esc(r.menu_label || r.menu_id || "-")}</td>
+              <td>${esc((r.session_id || "").slice(0, 8) || "—")}</td>
+              <td>${esc(r.ip || "—")}</td>
+              <td>${esc(r.lang || "—")}</td>
+            </tr>`
+                  )
+                  .join("")
+              : `<tr><td colspan="6">기록이 없습니다.</td></tr>`
+          }</tbody>
+        </table></div>`;
+      return;
+    }
+    if (kind === "menus") {
+      box.innerHTML = `<h2>메뉴별 이용 횟수 (최근 30일)</h2>
+        <div class="table-wrap"><table class="mon-table">
+          <thead><tr><th>메뉴</th><th>횟수</th></tr></thead>
+          <tbody>${
+            (data.items || []).length
+              ? data.items.map((r) => `<tr><td>${esc(r.menu_label)}</td><td>${r.count}</td></tr>`).join("")
+              : `<tr><td colspan="2">기록이 없습니다.</td></tr>`
+          }</tbody>
+        </table></div>`;
+      return;
+    }
+    if (kind === "searches") {
+      box.innerHTML = `<h2>검색어 로그</h2>
+        <div class="table-wrap"><table class="mon-table">
+          <thead><tr><th>시각</th><th>검색어</th><th>세션</th><th>IP</th></tr></thead>
+          <tbody>${
+            (data.items || []).length
+              ? data.items
+                  .map(
+                    (r) => `<tr>
+              <td>${esc(r.created_at)}</td>
+              <td>${esc(r.query)}</td>
+              <td>${esc((r.session_id || "").slice(0, 8) || "—")}</td>
+              <td>${esc(r.ip || "—")}</td>
+            </tr>`
+                  )
+                  .join("")
+              : `<tr><td colspan="4">검색 기록이 없습니다.</td></tr>`
+          }</tbody>
+        </table></div>`;
+      return;
+    }
+    if (kind === "popular") {
+      box.innerHTML = `<h2>많이 찾은 메뉴 (최근 ${data.days || 30}일)</h2>
+        <div class="table-wrap"><table class="mon-table">
+          <thead><tr><th>메뉴</th><th>횟수</th></tr></thead>
+          <tbody>${
+            (data.menus || []).length
+              ? data.menus.map((r) => `<tr><td>${esc(r.menu_label)}</td><td>${r.count}</td></tr>`).join("")
+              : `<tr><td colspan="2">기록이 없습니다.</td></tr>`
+          }</tbody>
+        </table></div>
+        <h2>많이 검색한 단어</h2>
+        <div class="table-wrap"><table class="mon-table">
+          <thead><tr><th>검색어</th><th>횟수</th></tr></thead>
+          <tbody>${
+            (data.queries || []).length
+              ? data.queries.map((r) => `<tr><td>${esc(r.query)}</td><td>${r.n}</td></tr>`).join("")
+              : `<tr><td colspan="2">기록이 없습니다.</td></tr>`
+          }</tbody>
+        </table></div>`;
+    }
+  },
 };

@@ -10,9 +10,19 @@
     body{margin:0;font-family:"Malgun Gothic","Pretendard",sans-serif;background:var(--bg);color:#242226;}
     header{background:var(--maroon);color:#fff;padding:14px 24px;display:flex;align-items:center;gap:12px;}
     .mark{width:34px;height:34px;border-radius:8px;background:#fff;color:var(--maroon);font-weight:800;display:flex;align-items:center;justify-content:center;}
-    nav.sub{background:#fff;border-bottom:1px solid var(--line);padding:0 16px;display:flex;gap:8px;overflow:auto;}
+    nav.sub{background:#fff;border-bottom:1px solid var(--line);padding:0 16px;display:flex;gap:8px;align-items:stretch;overflow:visible;}
     nav.sub a{padding:12px 10px;color:var(--sub);font-weight:700;text-decoration:none;white-space:nowrap;}
     nav.sub a:hover{color:var(--maroon);}
+    .nav-drop{position:relative;}
+    .nav-drop > a{display:block;}
+    .nav-drop .tree{
+      display:none; position:absolute; top:100%; left:0; min-width:180px; z-index:30;
+      background:#fff; border:1px solid var(--line); border-radius:0 0 8px 8px;
+      box-shadow:0 8px 20px rgba(30,20,25,.08);
+    }
+    .nav-drop:hover .tree, .nav-drop:focus-within .tree{display:block;}
+    .nav-drop .tree a{display:block; padding:10px 14px; font-size:13px;}
+    .nav-drop .tree a:hover{background:#faf7f8;}
     main{max-width:none;margin:0 auto;padding:20px 16px 60px;}
     .panel{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px;}
     .toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;align-items:center;}
@@ -74,8 +84,8 @@
     .up-form{display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
     .up-form input[type=file]{width:auto;max-width:280px;}
     .sheet-bar{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0;}
-    .sheet-bar button{padding:6px 10px;border-radius:999px;}
-    .sheet-bar button.on{background:var(--maroon);color:#fff;border-color:var(--maroon);}
+    .sheet-bar button,.sheet-bar a.btn{padding:6px 10px;border-radius:999px;}
+    .sheet-bar button.on,.sheet-bar a.on{background:var(--maroon);color:#fff;border-color:var(--maroon);}
     .preview-wrap{overflow:auto;max-height:480px;border:1px solid var(--line);border-radius:8px;}
     table.preview{font-size:12px;min-width:720px;}
     table.preview th{position:sticky;top:0;background:#faf7f8;color:var(--maroon);}

@@ -773,6 +773,36 @@ function renderBlockDiagram(){
 }
 
 
+function usageSession(){
+  try {
+    let id = sessionStorage.getItem('pns-sid');
+    if (!id) {
+      id = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : String(Date.now()) + Math.random();
+      sessionStorage.setItem('pns-sid', id);
+    }
+    return id;
+  } catch (e) {
+    return '';
+  }
+}
+function trackUsage(eventType, extra){
+  extra = extra || {};
+  try {
+    fetch('/api/usage', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({
+        event_type: eventType,
+        menu_id: extra.menu_id || '',
+        query: extra.query || '',
+        session_id: usageSession(),
+        lang: LANG
+      }),
+      keepalive: true
+    });
+  } catch (e) {}
+}
+
 /* ---------------- Tabs ---------------- */
 const tabButtons = document.querySelectorAll('nav.tabs button');
 tabButtons.forEach(btn => {
@@ -782,6 +812,7 @@ tabButtons.forEach(btn => {
     document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
     document.getElementById('view-' + btn.dataset.view).classList.add('active');
     ensureView(btn.dataset.view);
+    trackUsage('menu', {menu_id: btn.dataset.view});
   });
 });
 
@@ -982,9 +1013,13 @@ function renderResults(){
   listEl.innerHTML = parts.join('');
 }
 
+let searchTrackTimer = 0;
 function refreshSearch(){
   resultLimit = SEARCH_PAGE;
   renderResults();
+  const q = (document.getElementById('searchInput').value || '').trim();
+  clearTimeout(searchTrackTimer);
+  if (q) searchTrackTimer = setTimeout(() => trackUsage('search', {menu_id: 'search', query: q}), 800);
 }
 
 document.getElementById('resultList').addEventListener('click', (e) => {
@@ -1097,7 +1132,13 @@ function renderHistoryResults(){
     listEl.appendChild(more);
   }
 }
-document.getElementById('historySearchInput').addEventListener('input', renderHistoryResults);
+let historyTrackTimer = 0;
+document.getElementById('historySearchInput').addEventListener('input', () => {
+  renderHistoryResults();
+  clearTimeout(historyTrackTimer);
+  const q = (document.getElementById('historySearchInput').value || '').trim();
+  if (q) historyTrackTimer = setTimeout(() => trackUsage('search', {menu_id: 'history', query: q}), 800);
+});
 
 /* ---------------- Wizard view ---------------- */
 let wiz = { step: 'model', modelId: null, groupId: null, symptomIdx: null, causeIdx: 0 };
@@ -1437,6 +1478,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   renderModelChips();
   renderResults();
   refreshCheckNotices();
+  trackUsage('visit', {menu_id: 'search'});
 });
 </script>
 </body>
