@@ -71,6 +71,26 @@ const PNSAdmin = {
     document.querySelector("#group_id").addEventListener("change", syncTabs);
     syncTabs();
 
+    const visBox = document.querySelector("#historyVisible");
+    const visMsg = document.querySelector("#historyVisMsg");
+    if (visBox) {
+      fetch("/api/page-settings")
+        .then((r) => r.json())
+        .then((s) => {
+          visBox.checked = !!s.history_visible;
+        });
+      document.querySelector("#saveHistoryVis").onclick = async () => {
+        const out = await (
+          await fetch("/api/admin/page-settings", {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ history_visible: visBox.checked }),
+          })
+        ).json();
+        if (visMsg) visMsg.textContent = out.ok ? "저장했습니다. 홈을 새로고침하면 반영됩니다." : out.error || "저장 실패";
+      };
+    }
+
     const esc = (s) =>
       String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
     const tbody = document.querySelector("#tbody");

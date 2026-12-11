@@ -28,6 +28,7 @@ from werkzeug.security import check_password_hash
 
 from app_data import build_app_data
 from disclaimer import load_disclaimer, save_disclaimer
+from page_settings import load_page_settings, save_page_settings
 from backup_job import (
     backup_status,
     ensure_daily_backup,
@@ -189,6 +190,20 @@ def api_disclaimer_save():
     return jsonify({"ok": True, **saved})
 
 
+@app.get("/api/page-settings")
+def api_page_settings():
+    return jsonify({"ok": True, **load_page_settings()})
+
+
+@app.put("/api/admin/page-settings")
+@admin_required
+def api_page_settings_save():
+    data = request.get_json(silent=True) or {}
+    saved = save_page_settings(bool(data.get("history_visible")))
+    write_audit("page_settings", "home", "update", current_user()["username"], None, saved)
+    return jsonify({"ok": True, **saved})
+
+
 _app_data_cache: dict[str, Any] = {"stamp": None, "data": None}
 
 
@@ -220,7 +235,12 @@ def invalidate_app_data_cache() -> None:
 
 @app.get("/api/app-data")
 def api_app_data():
-    return jsonify({"ok": True, "data": get_app_data_cached()})
+    data = dict(get_app_data_cached())
+    visible = bool(load_page_settings().get("history_visible"))
+    data["historyVisible"] = visible
+    if not visible:
+        data["history"] = []
+    return jsonify({"ok": True, "data": data})
 
 
 @app.after_request

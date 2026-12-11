@@ -3,6 +3,17 @@
 {% block content %}
 <h1>데이터 관리</h1>
 <p>행ID는 삭제 후에도 재사용하지 않습니다. 신규 배지는 is_new로 강조됩니다.</p>
+<div class="panel" style="margin-bottom:12px">
+  <label class="mon-check">
+    <input type="checkbox" id="historyVisible">
+    홈페이지에 「과거 AS 이력」 표시
+  </label>
+  <p class="file-meta">끄면 홈 탭과 공개 데이터에서만 숨깁니다. 기존 DB 레코드는 삭제되지 않으며, 아래 목록에서 계속 조회·수정할 수 있습니다.</p>
+  <div class="toolbar" style="margin-bottom:0">
+    <button class="btn-pri" type="button" id="saveHistoryVis">표시 설정 저장</button>
+    <span class="file-meta" id="historyVisMsg"></span>
+  </div>
+</div>
 <div class="panel">
   <div class="toolbar">
     <input id="q" placeholder="행ID / 증상 / 기종 / 웹탭ID" style="max-width:360px">
@@ -55,6 +66,6 @@
 </dialog>
 {% endblock %}
 {% block scripts %}
-<script src="/static/js/admin.js?v=20260904q"></script>
+<script src="/static/js/admin.js?v=20261211a"></script>
 <script>PNSAdmin.records();</script>
 {% endblock %}

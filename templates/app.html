@@ -95,10 +95,12 @@
   }
   nav.tabs button:hover{color:var(--ink); background:#faf7f8;}
   nav.tabs button.active{color:var(--maroon); border-bottom-color:var(--maroon); background:#fff;}
+  nav.tabs button.is-hidden{display:none;}
 
   main{max-width:1080px; margin:0 auto; padding:28px 22px 40px;}
   .view{display:none;}
   .view.active{display:block; animation:fade .18s ease;}
+  .view.is-hidden, .view.is-hidden.active{display:none !important;}
   @keyframes fade{from{opacity:.55; transform:translateY(4px);} to{opacity:1; transform:none;}}
 
   h1.page-title{
@@ -743,6 +745,19 @@ const IMAGES = {
   panel: "/static/img/panel.jpg",
   panel_en: "/static/img/panel_en.png"
 };
+function applyHistoryVisibility(){
+  const show = !!DATA.historyVisible;
+  const btn = document.querySelector('nav.tabs button[data-view="history"]');
+  const view = document.getElementById('view-history');
+  if (btn) btn.classList.toggle('is-hidden', !show);
+  if (view) view.classList.toggle('is-hidden', !show);
+  if (!show && view && view.classList.contains('active')) {
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    document.getElementById('view-search').classList.add('active');
+    document.querySelectorAll('nav.tabs button').forEach(b => b.classList.toggle('active', b.dataset.view === 'search'));
+  }
+}
+
 function withFallback(ko, en){
   const e = (en||'').trim();
   if (e) return e;
@@ -1317,6 +1332,7 @@ function applyLang(){
   document.documentElement.lang = LANG === 'en' ? 'en' : 'ko';
   applyDisclaimer();
   extraViews = { common:false, daily:false, duty:false, history:false };
+  applyHistoryVisibility();
   rebuildSearchIndex();
   renderModelChips();
   refreshSearch();
@@ -1416,6 +1432,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   } catch (e) {
     console.error(e);
   }
+  applyHistoryVisibility();
   rebuildSearchIndex();
   renderModelChips();
   renderResults();
